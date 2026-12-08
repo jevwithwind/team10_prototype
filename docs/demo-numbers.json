@@ -3,7 +3,7 @@
   "engine": "Chromium 158.0.8127.88",
   "mode": "deterministic fallback",
   "spec": "5,000 records, 5 named edge cases, minimum 25 each, seed 42 (?demo=1)",
-  "in_page_generation_ms": 3408,
+  "in_page_generation_ms": 3599,
   "verdict": "Fit for the stated use",
   "checks_passed": "14 of 14 scored (15 incl. 1 context)",
   "utility_pct": 97.1,

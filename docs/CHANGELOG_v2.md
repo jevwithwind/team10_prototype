@@ -19,3 +19,5 @@ Kept: the engine, all 15 checks and their thresholds, statement verification, th
 | Export adds the agent timeline, remediation and workflow test | The export matches the screen |
 | Tests: `test-agents.js`, page pass 3, `test-e2e.js` (Chromium) | One test per fix; the 8 s budget is now gated in a real browser |
 | `deck/`: HTML slides, PowerPoint and PDF | Single delivery for the client |
+| Guided demo (`▶ Guided demo`, `?tour=1`): 13-step click-through that runs each real step | A demo anyone can click through from a link, without a script |
+| `.nojekyll`; GitHub Pages instructions | A public link with no build step |
