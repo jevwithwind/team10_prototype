@@ -12,5 +12,6 @@ Representative prompts and short summaries of responses. No full transcripts.
 | 8 Dec 2026 | Claude Code | Make the prototype a link we can click through to demonstrate how the process works at each step. | Guided tour (`?tour=1`), GitHub Pages setup (`.nojekyll`, README steps) |
 | 8 Dec 2026 | Claude Code | Keep the prompt log for the course; send the client only the GitHub material, no Claude links. | Log kept; deck, README and docs now point to the GitHub repo and its Pages link |
 | 8 Dec 2026 | Claude Code | Write a 4-person, 5-minute script for the prototype video, on the structure of the v1 script. | Script shared with the team; not part of this repository |
+| 8 Dec 2026 | Claude Code | Remake the deck within 10 slides in total. | PPTX, PDF and HTML deck cut to 10 slides; team names on the title slide; AI-use note moved to the sources slide |
 
 In the prototype, the language model only drafts the specification (Agent 1) and the statement (Agent 4). Every number comes from deterministic, seeded code and every number in a drafted statement is checked before it is shown.

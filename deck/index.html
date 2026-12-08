@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Team 10 · Realistic test data in days, not weeks</title>
-<meta name="claude:search" content="A 14-slide proposal presentation for a governed, agentic synthetic test-data service at a hospital. It covers the problem, the solution workflow, prototype evidence, value, risks, a 90-day pilot plan and next steps, in navy, blue and orange. Keyboard navigation with speaker notes; a pitch deck.">
+<meta name="claude:search" content="A 10-slide proposal presentation for a governed, agentic synthetic test-data service at a hospital. It covers the problem, the solution workflow, prototype evidence, value, risks, a 90-day pilot plan and next steps, in navy, blue and orange. Keyboard navigation with speaker notes; a pitch deck.">
 <style>
 /* St. Joseph's Health Care London palette, matching the prototype. */
 :root{
@@ -122,33 +122,10 @@ tr:nth-child(even) td{background:#F7F9FB}
   <div style="display:flex;gap:26px;font-size:14px;color:#D6E6F5;margin-top:18px">
     <span><span style="color:var(--orange)">●</span> a person decides</span><span>● an AI agent or code works</span>
   </div>
-  <div style="margin-top:auto;font-size:15px;color:#D6E6F5">Team 10 · December 2026</div>
+  <div style="margin-top:auto;font-size:15px;color:#D6E6F5">Team 10 · Artus Triniac, Kazumi Li, Emilia Młodawska, Debojita Saha · December 2026</div>
 </section>
 
 <!-- 2 -->
-<section class="slide" data-notes="[0:15–0:35] Who we are, in one line each, and the proposal in one sentence: an AI service that turns a plain-language request into privacy-checked synthetic data, with people approving at two gates. Our ask is a 90-day pilot.">
-  <div class="kick">Team and proposal at a glance</div>
-  <h2>Four CEMS students propose an AI service that gives hospital analysts privacy-safe test data on demand</h2>
-  <div class="body row" style="gap:24px">
-    <div class="card navy" style="width:420px;padding:24px">
-      <div class="lbl" style="color:#9CCBF2">Our proposal</div>
-      <div style="font-size:22px;font-weight:700;line-height:1.3;margin-top:8px">Turn an analyst's plain-language request into a privacy-checked synthetic dataset, with people approving at two gates</div>
-      <div style="margin-top:26px;font-size:16px;line-height:1.4">
-        <div style="color:var(--orange);font-weight:700">First user</div><div>Clinical Informatics analysts, Digital Health &amp; ITS</div>
-        <div style="color:var(--orange);font-weight:700;margin-top:12px">First workflow</div><div>Ambulatory no-show outreach and rebooking</div>
-        <div style="color:var(--orange);font-weight:700;margin-top:12px">Our ask</div><div>A 90-day pilot in one clinical program</div>
-      </div>
-    </div>
-    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:16px">
-      <div class="card row" style="gap:14px"><div class="num" style="width:52px;height:52px;background:var(--tint);color:var(--navy)">AT</div><div><b style="font-size:18px">Artus Triniac</b><div class="muted" style="font-size:14px">ESADE · Corvinus (CEMS MIM)</div><div style="font-size:15px;margin-top:4px">Built the original prototype</div></div></div>
-      <div class="card row" style="gap:14px"><div class="num" style="width:52px;height:52px;background:var(--tint);color:var(--navy)">KL</div><div><b style="font-size:18px">Kazumi Li</b><div class="muted" style="font-size:14px">Keio University · LSE (CEMS MIM)</div><div style="font-size:15px;margin-top:4px">Quantitative finance; machine learning on market data</div></div></div>
-      <div class="card row" style="gap:14px"><div class="num" style="width:52px;height:52px;background:var(--tint);color:var(--navy)">DS</div><div><b style="font-size:18px">Debojita Saha</b><div class="muted" style="font-size:14px">IIM Calcutta · UC Louvain (CEMS MIM)</div><div style="font-size:15px;margin-top:4px">MBA; financial risk analysis and consulting</div></div></div>
-      <div class="card row" style="gap:14px"><div class="num" style="width:52px;height:52px;background:var(--tint);color:var(--navy)">EM</div><div><b style="font-size:18px">Emilia Młodawska</b><div class="muted" style="font-size:14px">SGH Warsaw · UCD Dublin (CEMS MIM)</div><div style="font-size:15px;margin-top:4px">Data analytics; digital advertising</div></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- 3 -->
 <section class="slide" data-notes="[0:35–1:05] Access to real data is slow for good reasons: privacy, ethics and PHIPA. Even de-identifying is a regulated use. So Priya, six weeks from go-live, has two bad options: wait 15 to 40 working days, or hand-build a couple of dozen dummy rows that never reach the awkward cases. Either way, patients find the defects.">
   <div class="kick">The problem</div>
   <h2>Analysts wait weeks for approved real data, or test on dummy rows that miss the cases that break a workflow</h2>
@@ -174,7 +151,7 @@ tr:nth-child(even) td{background:#F7F9FB}
   <div class="src" style="margin-top:12px">* Team assumption, to be measured in the pilot. Sources: St. Joseph's answers to Team 10 questions (22 Oct 2026); IPC Ontario, PHIPA Decision 175 (25 Mar 2022). Option B result: prototype Step 5, seed 42.</div>
 </section>
 
-<!-- 4 -->
+<!-- 3 -->
 <section class="slide" data-notes="[1:05–1:50] DEMO SLIDE. Priya types her request. The scope guardrail checks it, then Agent 1 drafts a minimal specification; she approves it at Gate 1. Agent 2 generates 5,000 records, Agent 3 runs 15 quality and privacy checks in seconds. Agent 4 writes the statement, every number checked; she releases at Gate 2. Step 5 runs her workflow on the data. Most of the elapsed time is the two human approvals.">
   <div class="kick">The solution</div>
   <h2>A plain-language request becomes a checked, released test dataset in minutes, with people approving at two gates</h2>
@@ -209,7 +186,7 @@ tr:nth-child(even) td{background:#F7F9FB}
   </div>
 </section>
 
-<!-- 5 -->
+<!-- 4 -->
 <section class="slide" data-notes="[1:50–2:20] The design decision: the language model does language, deterministic code does numbers, people decide. A privacy number an AI could make up is worthless to a privacy office. Guardrails: out-of-scope requests are declined or escalated, and when a run needs review, Agent 5 proposes bounded fixes, but a person re-approves at Gate 1.">
   <div class="kick">How it works: trust by design</div>
   <h2>AI handles the language, seeded code produces every number, and people make every decision that matters</h2>
@@ -231,7 +208,7 @@ tr:nth-child(even) td{background:#F7F9FB}
   </div>
 </section>
 
-<!-- 6 -->
+<!-- 5 -->
 <section class="slide" data-notes="[2:20–2:55] Four numbers, each with its caveat. A no-show model trained only on synthetic data keeps about 97% of the real model's predictive power. The membership attack scores 0.49 against 0.50 for chance, and no record was copied. 17 of 20 seeds pass outright; we report that rather than pick a lucky seed. The chart is the headline: hand-built rows find 0 or 5 of the 6 defects; the synthetic data finds all 6, including one nobody asked for.">
   <div class="kick">Prototype evidence</div>
   <h2>In the prototype, synthetic data keeps the source's signal, copies no record, and finds defects hand-built data misses</h2>
@@ -253,23 +230,7 @@ tr:nth-child(even) td{background:#F7F9FB}
   <div class="src">Measured in the prototype against a synthetic stand-in for the source extract (5,000 records, 5 edge cases, seed 42, Chromium, 8 Dec 2026: utility 97.1% [94.3–100.3], membership 0.487); seeds 1–20 re-run in Chromium on 8 Dec 2026. This shows the method; it does not certify a real extract. Outreach rules and defects are an illustrative mock written by Team 10.</div>
 </section>
 
-<!-- 7 -->
-<section class="slide" data-notes="[2:55–3:15] Four reasons it is time: St. Joseph's own Strategy 2030; visible demand in 832 research projects; the IPC's October 2025 guidelines; and a trust gap that only auditable, human-gated AI will close.">
-  <div class="kick">Why now</div>
-  <h2>St. Joseph's strategy, Ontario's new privacy guidance and the trust gap in AI make this the moment to start</h2>
-  <div class="body">
-    <div class="row" style="gap:16px">
-      <div class="card" style="flex:1;text-align:center;padding:20px"><div class="ic" style="margin:0 auto"><svg viewBox="0 0 24 24"><path d="M4 20V10l8-6 8 6v10zM9 20v-6h6v6"/></svg></div><b style="display:block;font-size:17px;margin-top:10px">The strategy asks for it</b><div class="big" style="margin:16px 0 12px">2030</div><div style="font-size:15px">Strategy 2030 puts research, data and AI at its core</div></div>
-      <div class="card" style="flex:1;text-align:center;padding:20px"><div class="ic" style="margin:0 auto"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-3 3-5 6-5s5 2 6 5M12 20c1-3 3-5 6-5"/></svg></div><b style="display:block;font-size:17px;margin-top:10px">The demand is there</b><div class="big" style="margin:16px 0 12px">832</div><div style="font-size:15px">active research projects and 848,000 outpatient visits a year</div></div>
-      <div class="card" style="flex:1;text-align:center;padding:20px"><div class="ic" style="margin:0 auto"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></svg></div><b style="display:block;font-size:17px;margin-top:10px">The rules just got clearer</b><div class="big" style="margin:16px 0 12px">Oct 2025</div><div style="font-size:15px">IPC Ontario updated its de-identification guidelines, the first update since 2016</div></div>
-      <div class="card" style="flex:1;text-align:center;padding:20px"><div class="ic" style="margin:0 auto"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><b style="display:block;font-size:17px;margin-top:10px">Trust must be designed in</b><div class="big" style="margin:16px 0 12px">27%</div><div style="font-size:15px">of Canadians trust AI health information, though 50% use it</div></div>
-    </div>
-    <div class="card tint" style="margin-top:18px;font-size:17px"><b style="color:var(--navy)">And the methods are ready:</b> sequential synthesis outperformed a GAN on health data (El Emam et al., 2024), and language models can now turn a plain request into a specification.</div>
-    <div class="src">Sources: St. Joseph's, An introduction (C. Otte, 18 Sep 2026), FY2024/25; IPC Ontario, De-Identification Guidelines for Structured Data (15 Oct 2025); El Emam et al., Sci Rep 2024;14:6978; CMA &amp; Abacus Data, Health and Media Tracking Survey (Feb 2026).</div>
-  </div>
-</section>
-
-<!-- 8 -->
+<!-- 6 -->
 <section class="slide" data-notes="[3:15–3:35] One line per party, in the order the client listed them: staff, privacy, IT, clinicians and patients, leadership, the health system. Every time figure is our assumption; the pilot replaces them with measurements.">
   <div class="kick">Value for every party</div>
   <h2>Every party gains, from the analyst who gets data in days to the patient whose record is never touched</h2>
@@ -284,7 +245,7 @@ tr:nth-child(even) td{background:#F7F9FB}
   </div>
 </section>
 
-<!-- 9 -->
+<!-- 7 -->
 <section class="slide" data-notes="[3:35–3:55] Two to stress: synthetic data is never evidence, and our privacy tests are proxies, not a formal guarantee. Most thresholds are ours, calibrated against deliberately broken generators, and need the privacy office's agreement.">
   <div class="kick">Risks and precautions</div>
   <h2>Eight precautions are built into the design, and the client should hold us to each one before any real use</h2>
@@ -297,11 +258,11 @@ tr:nth-child(even) td{background:#F7F9FB}
     <div class="card"><div class="row" style="gap:10px;align-items:center"><div class="num" style="background:var(--orange)">6</div><b>Distortion from rare cases</b></div><div style="font-size:15px;margin-top:8px">Forcing edge cases shifts the mix; a forecast warns before generation</div></div>
     <div class="card"><div class="row" style="gap:10px;align-items:center"><div class="num" style="background:var(--orange)">7</div><b>Scope creep</b></div><div style="font-size:15px;margin-top:8px">Notes, imaging and other domains are declined; the pilot covers appointment data only</div></div>
     <div class="card"><div class="row" style="gap:10px;align-items:center"><div class="num" style="background:var(--orange)">8</div><b>Technical limits</b></div><div style="font-size:15px;margin-top:8px">A seed reproduces data within one browser engine; one row is one appointment, not a history</div></div>
-    <div class="leg" style="grid-column:1/-1"><span style="--c:var(--navy)">Data and privacy risks</span><span style="--c:var(--orange)">Use and operating risks · full evidence behind each threshold in Appendix A1</span></div>
+    <div class="leg" style="grid-column:1/-1"><span style="--c:var(--navy)">Data and privacy risks</span><span style="--c:var(--orange)">Use and operating risks · each threshold and its source is shown in the prototype report</span></div>
   </div>
 </section>
 
-<!-- 10 -->
+<!-- 8 -->
 <section class="slide" data-notes="[3:55–4:25] Small, low-cost, in approved hosting, no production integration assumed. Thirteen weeks, CAD 30 to 60 thousand, mostly staff time. Payback needs reuse across programs, and the bigger return, defects caught before go-live, is something the pilot will measure rather than something we invent. Build versus buy: the generator is a commodity; our contribution is the governed agentic layer.">
   <div class="kick">Implementation concept</div>
   <h2>A 90-day pilot in one clinical program, at an indicative CAD 30–60k of mostly staff time, proves the value first</h2>
@@ -332,7 +293,7 @@ tr:nth-child(even) td{background:#F7F9FB}
   </div>
 </section>
 
-<!-- 11 -->
+<!-- 9 -->
 <section class="slide" data-notes="[4:25–4:55] We report the four outcomes St. Joseph's asked for, together, because neither workflow outcomes nor data quality alone is enough. To start, we need three decisions: a first program, approved hosting with a privacy-approved extract, and a privacy-office review of our thresholds. Thank you.">
   <div class="kick">Measures and next steps</div>
   <h2>We will report the four outcomes St. Joseph's asked for, and need three decisions to start the pilot</h2>
@@ -358,62 +319,11 @@ tr:nth-child(even) td{background:#F7F9FB}
   <div class="src">* Team assumption, replaced by the measured baseline in weeks 1–3 of the pilot. Targets are proposals for discussion with the sponsor.</div>
 </section>
 
-<!-- 12 -->
-<section class="slide" data-notes="Reference for the privacy office. Every check in the app shows its threshold and whether it is published or set by us.">
-  <div class="kick">Appendix</div>
-  <h2>A1. The 15 quality and privacy checks behind every verdict</h2>
-  <div class="body">
-    <table>
-      <thead><tr><th>Group</th><th>Check</th><th>Pass threshold</th><th>Where the threshold comes from</th></tr></thead>
-      <tbody>
-        <tr><td>Fidelity</td><td>Each variable matches the source</td><td>≤ 1.45× noise floor</td><td>Project-set, control-calibrated</td></tr>
-        <tr><td>Fidelity</td><td>Combinations of variables match too</td><td>≤ 1.25× noise floor</td><td>Project-set, control-calibrated</td></tr>
-        <tr><td>Fidelity</td><td>A classifier cannot tell synthetic from real</td><td>Margin ≤ +0.050</td><td>Project-set, control-calibrated</td></tr>
-        <tr><td>Fidelity</td><td>Relationships between variables hold</td><td>≤ 1.30× noise floor</td><td>Project-set, control-calibrated</td></tr>
-        <tr><td>Utility</td><td>Conclusions survive the swap to real data</td><td>Lower bound ≥ 80%</td><td>Project-set, control-calibrated</td></tr>
-        <tr><td>Utility</td><td>Drivers point the same way</td><td>Lower bound ≥ 90%</td><td>Project-set, control-calibrated</td></tr>
-        <tr><td>Utility</td><td>Edge-case rates are not distorted</td><td>No group off (corrected, ≥ 3 pp gap)</td><td>Project-set</td></tr>
-        <tr><td>Privacy</td><td>No source record was reproduced</td><td>At or below the coincidence rate</td><td>Project-set</td></tr>
-        <tr><td>Privacy</td><td>Synthetic records sit no closer than a stranger</td><td>≥ 0.90×</td><td>Project-set</td></tr>
-        <tr><td>Privacy</td><td>Isolated source records were not echoed</td><td>≤ 0.4% of records</td><td>Project-set</td></tr>
-        <tr><td>Privacy</td><td>No trace of who was in the source</td><td>Membership AUC ≤ 0.55</td><td>Project-set</td></tr>
-        <tr><td>Privacy</td><td>No record is both rare and close</td><td>≤ 0.09</td><td>Published benchmark (El Emam et al., 2020), applied to a proxy</td></tr>
-        <tr><td>Privacy</td><td>Sparse quasi-identifier cells</td><td>Reported, not scored (k = 5)</td><td>Published convention</td></tr>
-        <tr><td>Bias</td><td>No subgroup is misrepresented</td><td>None flagged</td><td>Project-set, control-calibrated</td></tr>
-        <tr><td>Integrity</td><td>Records obey the clinic's own logic</td><td>0 violations</td><td>Project-set</td></tr>
-      </tbody>
-    </table>
-    <div class="src" style="margin-top:12px">Project-set thresholds were chosen from negative controls (independent-column generator, column shuffling, destroyed outcome, injected copies, independent real resample) so that weak generators fail and honest ones pass.</div>
-  </div>
-</section>
-
-<!-- 13 -->
-<section class="slide" data-notes="Course requirement: generative AI use is referenced and a prompt log is kept.">
-  <div class="kick">Appendix</div>
-  <h2>A2. Assumptions register and how we used AI</h2>
-  <div class="body row" style="gap:20px;align-items:flex-start">
-    <table style="flex:1.7">
-      <thead><tr><th>Assumption</th><th>Value</th><th>Basis</th></tr></thead>
-      <tbody>
-        <tr><td>Days from request to test data, today</td><td>15–40 working days</td><td>Assumption: scoping, privacy review, extraction, validation</td></tr>
-        <tr><td>Days to test data with the service</td><td>0.5–3 working days</td><td>Assumption: dominated by the two human approvals</td></tr>
-        <tr><td>Analyst hours saved per request</td><td>4–12 hours</td><td>Assumption: fixture-building no longer needed</td></tr>
-        <tr><td>Extra requests enabled per program</td><td>10–40 a year</td><td>Assumption: requests not made today because the wait is too long</td></tr>
-        <tr><td>Fully loaded staff cost</td><td>CAD 110–150k per FTE-year</td><td>Assumption: validate with finance</td></tr>
-        <tr><td>Overall no-show rate in the source</td><td>12%</td><td>Sourced: within published Canadian ranges (7.8%; 10–25%)</td></tr>
-        <tr><td>Age, clinic, sex mix; interpreter 6%; transport 9%; reminders 78%</td><td>Reference profile</td><td>Assumptions; a clinic expert confirms each</td></tr>
-      </tbody>
-    </table>
-    <div class="card tint" style="flex:1"><div class="row" style="gap:12px;align-items:center"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 3v4M9 12v1M15 12v1M9 16h6"/></svg></div><b style="font-size:18px">How we used generative AI</b></div>
-      <ul class="b" style="font-size:15px"><li>We used Claude (Anthropic) to help build and test the prototype and to draft material for this report. The team reviewed, rewrote and verified the content.</li><li>In the prototype, a language model only drafts the specification and the statement. Every number comes from deterministic, seeded code.</li><li>A log of representative prompts and responses is kept for faculty review, as the course requires.</li></ul></div>
-  </div>
-</section>
-
-<!-- 14 -->
-<section class="slide" data-notes="Sources.">
-  <div class="kick">Appendix</div>
-  <h2>A3. Sources</h2>
-  <ol class="body" style="font-size:15px;line-height:1.5;padding-left:22px;margin-top:20px">
+<!-- 10 -->
+<section class="slide" data-notes="Sources, and the course disclosure on how we used generative AI; the prompt log is in the repository.">
+  <div class="kick">References</div>
+  <h2>Sources and use of AI</h2>
+  <ol class="body" style="flex:none;font-size:15px;line-height:1.5;padding-left:22px;margin-top:20px">
     <li>St. Joseph's Health Care London. An introduction (C. Otte, client kick-off, 18 Sep 2026). Organisation, Strategy to 2030, FY2024/25 figures.</li>
     <li>St. Joseph's Health Care London. Written answers to team questions for the synthetic-data theme (Teams 10, 11, 12), 22 Oct 2026.</li>
     <li>Information and Privacy Commissioner of Ontario. PHIPA Decision 175, 25 Mar 2022: de-identification is a use under PHIPA.</li>
@@ -427,6 +337,7 @@ tr:nth-child(even) td{background:#F7F9FB}
     <li>CMA &amp; Abacus Data. 2026 Health and Media Tracking Survey (Feb 2026).</li>
     <li>Team 10 prototype v2: this repository (github.com/jevwithwind/team10_prototype); test logs Nov–Dec 2026.</li>
   </ol>
+  <div style="font-size:15px;margin-top:14px"><b style="color:var(--navy)">How we used generative AI.</b> We used Claude (Anthropic) to help build and test the prototype and to draft material for this report; the team reviewed, rewrote and verified the content. In the prototype, a language model only drafts the specification and the statement; every number comes from deterministic, seeded code. A prompt log is kept in the repository (PROMPT_LOG.md), as the course requires.</div>
 </section>
 
 </div></div>
@@ -435,7 +346,7 @@ tr:nth-child(even) td{background:#F7F9FB}
 <div class="help">← → to move · N notes · F full screen · P print</div>
 <div class="hud">
   <button id="prev" aria-label="Previous slide">‹</button>
-  <button id="ctr" aria-label="Slide number" disabled>1 / 14</button>
+  <button id="ctr" aria-label="Slide number" disabled>1 / 10</button>
   <button id="next" aria-label="Next slide">›</button>
   <button id="nbtn">Notes</button>
   <button id="fbtn">Full screen</button>
