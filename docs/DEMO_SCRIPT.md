@@ -1,5 +1,9 @@
 # Demo script (about 2.5 to 3 minutes)
 
+**Easiest:** press **▶ Guided demo** in the header (or open `?tour=1`). Each **Next** performs the step below and shows a one-paragraph explanation; the right arrow key also advances. The tour adds Agent 5 and a declined request at the end, and **Finish** resets the page.
+
+**By hand:**
+
 Open `index.html?demo=1` (or the published artifact with `#demo` at the end of its link) at 1920×1080. Between takes, click **Reset demo** in the header.
 
 | # | Click | Voice-over (one line) | Expected screen |

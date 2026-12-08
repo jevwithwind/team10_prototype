@@ -6,7 +6,8 @@ A governed, agentic service that turns a hospital analyst's plain-language reque
 
 | | |
 |---|---|
-| **Prototype** | [`index.html`](index.html), one self-contained page. Open it in any browser; add `?demo=1` for the recorded demo path. |
+| **Live link** | **https://jevwithwind.github.io/team10_prototype/** (GitHub Pages, once enabled) · guided click-through: **[`?tour=1`](https://jevwithwind.github.io/team10_prototype/?tour=1)** · slides: **[`/deck/`](https://jevwithwind.github.io/team10_prototype/deck/)** |
+| **Prototype** | [`index.html`](index.html), one self-contained page. Open it in any browser. **▶ Guided demo** in the header (or `?tour=1`, `#tour` on claude.ai) walks every step with a Next button; `?demo=1` preloads the demo for a free-hand run. |
 | **Slides (HTML)** | [`deck/index.html`](deck/index.html), 14 slides in the St. Joseph's palette. Arrow keys to move, `N` speaker notes, `F` full screen, `P` print to PDF. |
 | **Slides (PowerPoint / PDF)** | [`deck/Team10_Proposal_Deck.pptx`](deck/Team10_Proposal_Deck.pptx) and [`deck/Team10_Proposal_Deck.pdf`](deck/Team10_Proposal_Deck.pdf) |
 | **Original prototype** | [`baseline/index.html`](baseline/index.html), kept untouched |
@@ -38,9 +39,20 @@ The **agent timeline** beside the workflow shows every step: who ran, what it wa
 |---|---|---|
 | Live AI | Served as a claude.ai artifact and signed in | Agents 1 and 4 call a language model through `window.claude.use('sample')` |
 | Rules fallback | Anywhere else (GitHub Pages, a local file, signed out) | Agents 1 and 4 use deterministic rules and a template |
+| Guided demo | **▶ Guided demo** button, `?tour=1` (or `#tour` on claude.ai) | A 13-step click-through: each Next performs the real step and explains it, including Agent 5 and a declined request |
 | Demo | `?demo=1` (or `#demo` on claude.ai) | Preloads the demo request and seed 42; **Reset demo** returns to a clean start |
 
 Every number on the page is computed by seeded code in all modes.
+
+## Publish the link (GitHub Pages)
+
+The repository is static: `index.html` and `deck/index.html` are built and committed. In **Settings → Pages**, set *Source: Deploy from a branch*, *Branch: `main`*, folder */ (root)*, and save. After about a minute:
+
+- Prototype: `https://jevwithwind.github.io/team10_prototype/`
+- Guided click-through: `https://jevwithwind.github.io/team10_prototype/?tour=1`
+- Slides: `https://jevwithwind.github.io/team10_prototype/deck/`
+
+On GitHub Pages the agents run in rules-fallback mode (no language model, no sign-in); every number is the same.
 
 ## Run it
 
@@ -64,13 +76,12 @@ node test-e2e.js --stability   # also seeds 1-20 (docs/STABILITY.md)
 | `app.template.html` | Page source; `build.py` inlines the engine and agents into `index.html` |
 | `deck/` | HTML slide deck source and build, PowerPoint and PDF |
 | `docs/` | Demo script, demo numbers, stability table, changelog, limitations, screenshots |
-| `PROMPT_LOG.md` | Representative AI prompts, as the course requires |
 
 ## Credits
 
 - **Artus Triniac**: original prototype (engine, checks, statement verification), kept in `baseline/`.
 - **Kazumi (Kevin) Li**: v2 lead.
 - Team 10: Debojita Saha, Emilia Młodawska.
-- Built with Claude Code (Anthropic). See `PROMPT_LOG.md`.
+- Built with Claude Code (Anthropic).
 
 Synthetic, public and assumed data only. Not clinical or research evidence. The outreach rules in Step 5 are an illustrative mock written by Team 10, not St. Joseph's rules.

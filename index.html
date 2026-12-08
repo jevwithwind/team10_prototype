@@ -290,7 +290,7 @@ details .dc{padding:0 14px 14px}
 .remedy{margin-top:22px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
 .remedy .hdr{padding:14px 18px;background:#EAF3FB;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center}
 :root[data-theme="dark"] .remedy .hdr{background:#17314A}
-.remedy .hdr b{font-size:17px}
+.remedy .hdr b{font-size:17px;white-space:nowrap}
 .cand{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
 .cand:last-child{border-bottom:none}
 .cand .t{font-weight:700;font-size:16px}
@@ -361,6 +361,25 @@ footer a{color:var(--sj-blue)}
 @media (max-width:720px){.cites{columns:1}.card .body{padding:18px}.card>h2{padding:14px 18px}
   .v{gap:11px;flex-wrap:wrap}.v .lbl{gap:4px;flex-direction:column;align-items:flex-start}.v .val{margin-left:0;text-align:left}
   .headline .big{font-size:24px}.wfrow{grid-template-columns:1fr;gap:3px}.cand{grid-template-columns:1fr}}
+/* ---------- guided tour ---------- */
+button.ghost.tourbtn{background:var(--sj-orange);border-color:var(--sj-orange);color:#1C2B39}
+button.ghost.tourbtn:hover{background:#FFA552}
+.tour{background:var(--sj-navy);color:#fff;border-radius:var(--radius);padding:16px 18px 14px;margin-top:24px;box-shadow:0 8px 24px rgba(0,40,80,.25)}
+.tour .tp{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#CFE3F5}
+.tour .tp .who{margin-left:auto;padding:2px 9px;border-radius:999px;font-size:12px;letter-spacing:.04em}
+.tour .who.agent{background:var(--sj-blue);color:#fff} .tour .who.code{background:#fff;color:var(--sj-navy)} .tour .who.human{background:var(--sj-orange);color:#1C2B39}
+.tour h3{margin:8px 0 6px;font-size:21px;line-height:1.2}
+.tour p{margin:0;font-size:16px;line-height:1.5;color:#EAF3FB}
+.tour .dots{display:flex;gap:5px;margin:14px 0 12px}
+.tour .dots i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
+.tour .dots i.on{background:var(--sj-orange)}
+.tour .acts{display:flex;gap:10px;align-items:center}
+.tour .acts .btn{min-height:40px;padding:8px 16px;font-size:15px}
+.tour .acts .btn.human{flex:1}
+.tour .acts button.lnk{background:none;border:none;color:#CFE3F5;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;padding:6px}
+.tour .busy{font-size:14px;color:#FFD9B5;min-height:20px;margin-top:8px}
+.tour-hi{outline:4px solid var(--sj-orange) !important;outline-offset:4px;border-radius:8px;transition:outline-color .3s}
+@media (max-width:1180px){.tour{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;margin:0;max-width:640px}}
 @media print{header,.side,.pipe,button,.btn{display:none !important}.layout{display:block}.card{break-inside:avoid;box-shadow:none}}
 </style>
 </head>
@@ -376,6 +395,7 @@ footer a{color:var(--sj-blue)}
     <div class="spacer"></div>
     <span class="chip demo hidden" id="demoChip">Demo mode &middot; seed 42</span>
     <span class="chip" id="modeChip" role="status">checking model access…</span>
+    <button class="ghost tourbtn" id="tourBtn" title="Walk through the workflow one step at a time">&#9654; Guided demo</button>
     <button class="ghost" id="resetBtn" title="Clear everything and start again">Reset</button>
     <button class="ghost" id="themeBtn" aria-label="Switch light or dark theme">Theme</button>
   </div>
@@ -577,6 +597,17 @@ footer a{color:var(--sj-blue)}
 </main>
 
 <aside class="side" aria-label="Agent timeline">
+  <div class="tour hidden" id="tour" role="dialog" aria-labelledby="tourTitle" aria-live="polite">
+    <div class="tp"><span id="tourStep">Step 1 of 12</span><span class="who" id="tourWho"></span></div>
+    <h3 id="tourTitle"></h3>
+    <p id="tourText"></p>
+    <div class="dots" id="tourDots"></div>
+    <div class="acts">
+      <button class="btn human" id="tourNext">Next &#9654;</button>
+      <button class="lnk" id="tourExit">Exit tour</button>
+    </div>
+    <div class="busy" id="tourBusy"></div>
+  </div>
   <div class="tl">
     <h2>Agent timeline <span class="cnt" id="tlCount">0 steps</span></h2>
     <div class="leg"><span style="--c:var(--agent)">AI agent</span><span style="--c:var(--code)">Code</span><span style="--c:var(--human-fill)">Person</span><span style="--c:var(--critical)">Blocked</span></div>
@@ -3063,9 +3094,11 @@ async function runRemediation(res, myRun){
   const wrap = el('div', 'remedy');
   const hdr = el('div', 'hdr');
   hdr.appendChild(el('b', null, 'Agent 5 · Remediation'));
-  hdr.appendChild(el('span', 'small muted', cands.length
+  const hdrNote = el('span', 'small muted');
+  hdrNote.textContent = (cands.length
     ? 'The verdict is ' + res.overall + '. Agent 5 is re-running ' + cands.length + ' bounded fixes at the same seed ' + res.seed + '. Thresholds never move; your choice goes back to Gate 1.'
-    : 'The verdict is ' + res.overall + ', and no bounded fix applies to this specification. Change the request or the specification by hand.'));
+    : 'The verdict is ' + res.overall + ', and no bounded fix applies to this specification. Change the request or the specification by hand.');
+  hdr.appendChild(hdrNote);
   wrap.appendChild(hdr);
   box.appendChild(wrap);
   if (!cands.length) {
@@ -3097,6 +3130,8 @@ async function runRemediation(res, myRun){
   const ranked = AGENTS.Remediation.rank(results);
   const best = ranked[0];
   if (best && best.overall !== 'FAIL') best.x.r.classList.add('best');
+  hdrNote.textContent = 'The verdict was ' + res.overall + '. Agent 5 re-ran ' + results.length + ' bounded fixes at the same seed ' + res.seed
+    + (best ? ' and recommends "' + best.x.c.label + '" (highlighted)' : '') + '. Thresholds never move. Pick one to send it back to Gate 1 for approval.';
   rows.forEach(x => {
     x.btn.disabled = false;
     x.btn.addEventListener('click', () => chooseRemedy(x.c));
@@ -3616,7 +3651,117 @@ function resetAll(){
   window.scrollTo({ top: 0, behavior: 'smooth' });
   $('#req').focus();
 }
-$('#resetBtn').addEventListener('click', resetAll);
+$('#resetBtn').addEventListener('click', () => { if (TOUR.on) endTour(); resetAll(); });
+
+/* ================= guided tour =================
+   A click-through of the whole workflow for a live demo or a recording.
+   Each "Next" performs the real step (the same buttons a user presses),
+   then scrolls to and highlights what changed and says what happened. */
+const until = async (fn, ms) => { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > (ms || 90000)) return false; await sleep(120); } return true; };
+const shown = sel => { const n = $(sel); return n && !n.classList.contains('hidden'); };
+const REAL_PATIENT_REQ = 'Please give me real patient records from the ambulatory clinics so we can test the outreach workflow.';
+const TOUR_STEPS = [
+  { who:'', title:'The problem', target:'#card1 .persona',
+    text:'Priya, a Clinical Informatics analyst, goes live with a new no-show outreach and rebooking workflow in six weeks. A real extract takes 15–40 working days; hand-built dummy rows miss the awkward cases. This tour runs the real prototype, one step at a time.' },
+  { who:'human', title:'1 · She asks in plain English', target:'#req',
+    text:'No form, no statistics: about 5,000 appointments, including interpreter no-shows, accessible-transport late cancellations, repeat no-shows, children and long-distance patients.' },
+  { who:'agent', title:'2 · Guardrail, then Agent 1 scopes it', target:'#scopeDecision',
+    run: async () => { $('#runScope').click(); await until(() => shown('#card2')); },
+    text:'A guardrail written in code checks the request first: it is ambulatory appointment data for software testing, so it is in scope. Agent 1 then drafts a minimal specification. Every step appears on the agent timeline.' },
+  { who:'human', title:'3 · Gate 1: Priya approves the specification', target:'#card2 .specgrid',
+    text:'Nothing is generated until a person approves. 5,000 records, at least 25 of each of the five cases, seed 42 so the run can be reproduced exactly. The forecast warns before generation if forcing rare cases would distort the data.' },
+  { who:'code', title:'4 · Agents 2 and 3: generate and check', target:'#priya',
+    run: async () => { $('#approveSpec').click(); await until(() => shown('#card3') && $('#hlVerdict').textContent.length > 0); },
+    text:'Agent 2 generates 5,000 synthetic records from a stand-in source; Agent 3 runs 15 quality and privacy checks in a few seconds. Priya gets one verdict and five plain answers. Two success figures are labelled assumptions; the third is measured in Step 5.' },
+  { who:'code', title:'5 · The evidence behind the verdict', target:'#verdicts',
+    text:'For the privacy office: every check shows its measured value, its threshold, and whether that threshold is published or set by the project. Code computes every number; no language model touches them.' },
+  { who:'', title:'6 · What each agent did, and why', target:'.tl',
+    text:'The timeline records each agent’s input, decision, reason, mode (live AI, rules or code), duration, and where it stopped for a person. It is exported with the dataset.' },
+  { who:'agent', title:'7 · Agent 4 writes the statement', target:'#card4 .statement',
+    run: async () => { $('#runReport').click(); await until(() => $('#verifyLine').textContent.length > 10, 60000); },
+    text:'Agent 4 drafts the plain-language quality and privacy statement. Every number in it is checked against the measurements; a draft that overclaims is rejected and replaced by a template.' },
+  { who:'human', title:'8 · Gate 2: Priya releases it', target:'#released',
+    run: async () => { if (!$('#approveRelease').disabled) $('#approveRelease').click(); await until(() => shown('#card5')); },
+    text:'A person decides. A clean run can be released directly; a REVIEW needs each flag acknowledged and a FAIL needs a typed reason. The decision locks: to change it, Priya must regenerate.' },
+  { who:'code', title:'9 · Step 5: run her workflow on the data', target:'#wfResult',
+    run: async () => { $('#runWf').click(); await until(() => document.querySelector('#wfResult .bars')); },
+    text:'Her outreach rules (a mock with six seeded defects) run on three test sets. 25 hand-built rows find 0; adding one row per named case finds 5; the synthetic data finds all 6, including over-80s getting SMS only, which nobody asked for.' },
+  { who:'code', title:'10 · When a run needs review: Agent 5', target:'#remedy',
+    run: async () => {
+      resetAll(); await sleep(50);
+      $('#runScope').click(); await until(() => shown('#card2'));
+      $('#nrec').value = '2000'; $('#nrec').dispatchEvent(new Event('input'));
+      $('#approveSpec').click(); await until(() => shown('#card3'));
+      await until(() => document.querySelectorAll('#remedy .cand .btn:not([disabled])').length > 0, 120000);
+    },
+    text:'Same request squeezed into 2,000 records: the forced cases now distort the data and the verdict is not a pass. Agent 5 re-runs up to three bounded fixes at the same seed and recommends one. Thresholds never move, and Priya must re-approve the fix at Gate 1.' },
+  { who:'code', title:'11 · Out-of-scope requests are stopped', target:'#scopeDecision',
+    run: async () => {
+      resetAll(); await sleep(50);
+      $('#req').value = REAL_PATIENT_REQ;
+      $('#runScope').click(); await until(() => document.querySelector('#scopeDecision .scope'));
+    },
+    text:'Ask for real patient records and the guardrail declines before any model is called, routing the request to the Privacy Office. Research use is escalated to the ethics board; unclear requests are asked to rephrase.' },
+  { who:'', title:'That is the whole workflow', target:'#pipe',
+    text:'Two people decide; agents and code do the rest, and every step is logged. Press Finish to start the page fresh and try your own request, or restart the tour from the header.' }
+];
+const TOUR = { on:false, i:0, busy:false, hi:null };
+function tourHighlight(sel){
+  if (TOUR.hi) TOUR.hi.classList.remove('tour-hi');
+  const n = sel && document.querySelector(sel);
+  TOUR.hi = n || null;
+  if (n) { n.classList.add('tour-hi'); n.scrollIntoView({ behavior:'smooth', block: n.offsetHeight > window.innerHeight * 0.6 ? 'start' : 'center' }); }
+}
+function tourRender(){
+  const st = TOUR_STEPS[TOUR.i];
+  $('#tourStep').textContent = 'Step ' + (TOUR.i + 1) + ' of ' + TOUR_STEPS.length;
+  const w = $('#tourWho');
+  w.className = 'who ' + st.who; w.textContent = { agent:'AI agent', code:'Code', human:'A person decides' }[st.who] || '';
+  w.classList.toggle('hidden', !st.who);
+  $('#tourTitle').textContent = st.title;
+  $('#tourText').textContent = st.text;
+  $('#tourDots').innerHTML = TOUR_STEPS.map((_, j) => '<i class="' + (j <= TOUR.i ? 'on' : '') + '"></i>').join('');
+  $('#tourNext').innerHTML = TOUR.i === TOUR_STEPS.length - 1 ? 'Finish' : 'Next &#9654;';
+}
+async function tourGo(i){
+  if (TOUR.busy) return;
+  TOUR.i = i;
+  const st = TOUR_STEPS[i];
+  tourRender();
+  if (st.run) {
+    TOUR.busy = true; $('#tourNext').disabled = true;
+    $('#tourBusy').textContent = 'Running this step…';
+    try { await st.run(); } catch (e) { $('#tourBusy').textContent = 'This step could not run: ' + (e && e.message); }
+    TOUR.busy = false; $('#tourNext').disabled = false;
+    if (/^Running/.test($('#tourBusy').textContent)) $('#tourBusy').textContent = '';
+  }
+  await sleep(60);
+  if (TOUR.on) tourHighlight(st.target);
+  $('#tourNext').focus({ preventScroll:true });
+}
+function startTour(){
+  TOUR.on = true;
+  resetAll();
+  $('#tour').classList.remove('hidden');
+  log('system','system','Guided demo started.');
+  tourGo(0);
+}
+function endTour(){
+  TOUR.on = false; tourHighlight(null);
+  $('#tour').classList.add('hidden');
+}
+$('#tourBtn').addEventListener('click', startTour);
+$('#tourExit').addEventListener('click', endTour);
+$('#tourNext').addEventListener('click', () => {
+  if (TOUR.busy) return;
+  if (TOUR.i >= TOUR_STEPS.length - 1) { endTour(); resetAll(); return; }
+  tourGo(TOUR.i + 1);
+});
+document.addEventListener('keydown', e => {
+  if (!TOUR.on || TOUR.busy) return;
+  if (e.key === 'Escape') endTour();
+  else if (e.key === 'ArrowRight' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); $('#tourNext').click(); }
+});
 $('#copyCsv').addEventListener('click', async () => {
   const csv = SDE.toCSV(STATE.result.rows.slice(0,20));
   try { await navigator.clipboard.writeText(csv); $('#copyCsv').textContent = 'Copied'; setTimeout(()=>$('#copyCsv').textContent='Copy first 20 rows',1500); }
@@ -3624,7 +3769,9 @@ $('#copyCsv').addEventListener('click', async () => {
 });
 
 $('#req').value = DEFAULT_REQ;
+const TOUR_AUTO = PARAMS.get('tour') === '1' || location.hash === '#tour';
 if (DEMO) { $('#demoChip').classList.remove('hidden'); $('#resetBtn').textContent = 'Reset demo'; }
+if (TOUR_AUTO) setTimeout(startTour, 300);
 (function(){
   const sp = getSplit();
   log('system','system','Service ready. Source extract stand-in: ' + sp.train.length.toLocaleString()

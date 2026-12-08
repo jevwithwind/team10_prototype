@@ -125,6 +125,36 @@ const shot = (page, name) => page.screenshot({ path: path.join('docs', 'screensh
   fs.writeFileSync('docs/demo-numbers.json', JSON.stringify(out, null, 2) + '\n');
 
   check('no console errors on the demo path', errors.length === 0, errors.join(' | ') || 'clean');
+
+  // guided tour: every Next performs the real step
+  console.log('\n-- guided tour (?tour=1) --');
+  const tp = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const terr = [];
+  tp.on('pageerror', e => terr.push(String(e)));
+  tp.on('console', m => { if (m.type() === 'error') terr.push(m.text()); });
+  await tp.goto('file://' + path.resolve('index.html') + '?tour=1');
+  await tp.waitForSelector('#tour:not(.hidden)');
+  const steps = await tp.evaluate(() => parseInt(document.querySelector('#tourStep').textContent.match(/of (\d+)/)[1], 10));
+  const seen = [];
+  for (let i = 1; i <= steps; i++) {
+    await tp.waitForFunction(() => !document.querySelector('#tourNext').disabled, null, { timeout: 120000 });
+    await tp.waitForTimeout(700);
+    const st = await tp.evaluate(() => ({ step: document.querySelector('#tourStep').textContent, title: document.querySelector('#tourTitle').textContent,
+      hi: !!document.querySelector('.tour-hi'), busy: document.querySelector('#tourBusy').textContent }));
+    seen.push(st);
+    if (/Gate 1|Step 5|Agent 5/.test(st.title)) await tp.screenshot({ path: path.join('docs', 'screenshots', 'tour-' + String(i).padStart(2, '0') + '.png') });
+    if (i < steps) await tp.click('#tourNext');
+  }
+  check('tour has ' + steps + ' steps and highlights each target', seen.length === steps && seen.every(x => x.hi), seen.filter(x => !x.hi).map(x => x.title).join(', ') || 'all');
+  check('no step reported an error', seen.every(x => !/could not run/.test(x.busy)), seen.map(x => x.busy).filter(Boolean).join(' | ') || 'clean');
+  const remedy = await tp.evaluate(() => document.querySelectorAll('#remedy .cand').length);
+  const scope = await tp.evaluate(() => (document.querySelector('#scopeDecision .scope') || {}).className || '');
+  check('tour ends on a declined out-of-scope request', /decline/.test(scope), scope);
+  await tp.click('#tourNext');
+  await tp.waitForTimeout(300);
+  check('Finish closes the tour and resets', await tp.evaluate(() => document.querySelector('#tour').classList.contains('hidden') && document.querySelectorAll('#timeline .st-i').length === 0));
+  check('no console errors during the tour', terr.length === 0, terr.join(' | ') || 'clean');
+  seen.forEach(x => console.log('   ' + x.step + ' · ' + x.title));
   await browser.close();
   console.log('\n' + (fails === 0 ? 'ALL E2E CHECKS PASSED' : fails + ' E2E CHECK(S) FAILED'));
   process.exit(fails === 0 ? 0 : 1);
