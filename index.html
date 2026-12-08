@@ -2485,7 +2485,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const DEFAULT_REQ = "I need test data for the new ambulatory no-show outreach workflow going live at the clinic. Around 5,000 appointments with realistic attendance patterns. It has to include the awkward cases that break our logic: patients who need an interpreter and don't turn up, accessible-transport bookings cancelled at the last minute, repeat no-shows, paediatric patients, and people travelling a long way.";
 const PARAMS = new URLSearchParams(location.search);
-// ?demo=1 on GitHub Pages or a file; #demo where only a hash survives (claude.ai artifacts)
+// ?demo=1 on GitHub Pages or a file; #demo where only a hash survives (sandboxed hosts)
 const DEMO = PARAMS.get('demo') === '1' || location.hash === '#demo';
 const DEMO_SEED = 42;
 

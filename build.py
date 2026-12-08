@@ -19,8 +19,8 @@ print('built index.html', len(out), 'bytes,', len(re.findall(r'<script>', out)),
 import base64, os
 d = open('deck/slides.src.html', encoding='utf-8').read()
 img = base64.b64encode(open('deck/assets/priya-summary.jpg', 'rb').read()).decode()
-demo_url = os.environ.get('DEMO_URL', '../index.html?demo=1')
-demo_label = os.environ.get('DEMO_LABEL', 'index.html?demo=1 in this repository')
+demo_url = os.environ.get('DEMO_URL', 'https://jevwithwind.github.io/team10_prototype/?tour=1')
+demo_label = os.environ.get('DEMO_LABEL', 'jevwithwind.github.io/team10_prototype')
 d = d.replace('{{PRIYA_IMG}}', 'data:image/jpeg;base64,' + img).replace('{{DEMO_URL}}', demo_url).replace('{{DEMO_LABEL}}', demo_label)
 assert '{{' not in d, 'unfilled deck placeholder'
 open('deck/index.html', 'w', encoding='utf-8').write(d)

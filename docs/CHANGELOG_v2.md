@@ -5,7 +5,7 @@ Kept: the engine, all 15 checks and their thresholds, statement verification, th
 | Change | Why |
 |---|---|
 | St. Joseph's palette (blue #0071CE, navy #005A95, orange #F68D2D), Calibri/Carlito, 16 px minimum body text | Client colour scheme; legible on video at 1920×1080 |
-| No web fonts or CDN loads | The page renders offline and inside the artifact sandbox |
+| No web fonts or CDN loads | The page renders offline and on locked-down hosting |
 | Scope guardrail (decline / escalate / rephrase, with the office it routes to) | The scoping agent never declined anything; junk requests produced data |
 | Rule scoping moved to `agents.js`; keyword bugs fixed | "800" ticked 80+, "so far" matched "far", "going live in 2027" set 2,027 records |
 | Agent timeline panel | Makes each agent's input, decision, reason, mode, duration and human gate visible, including to signed-out viewers |
@@ -15,7 +15,7 @@ Kept: the engine, all 15 checks and their thresholds, statement verification, th
 | Gate integrity: decisions lock; Reject after Approve and double Approve are impossible | The baseline allowed both |
 | Regenerate clears the report, statement, release, remediation and workflow test | A stale workflow result could stay on screen and in the export |
 | `?demo=1` and Reset | Repeatable video takes |
-| Downloads work outside claude.ai (browser download fallback) | The baseline disabled downloads on GitHub Pages |
+| Downloads work on any static host (browser download fallback) | The baseline disabled downloads on GitHub Pages |
 | Export adds the agent timeline, remediation and workflow test | The export matches the screen |
 | Tests: `test-agents.js`, page pass 3, `test-e2e.js` (Chromium) | One test per fix; the 8 s budget is now gated in a real browser |
 | `deck/`: HTML slides, PowerPoint and PDF | Single delivery for the client |

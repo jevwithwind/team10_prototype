@@ -4,7 +4,7 @@
 
 **By hand:**
 
-Open `index.html?demo=1` (or the published artifact with `#demo` at the end of its link) at 1920×1080. Between takes, click **Reset demo** in the header.
+Open `https://jevwithwind.github.io/team10_prototype/?demo=1` (or `index.html?demo=1` locally) at 1920×1080. Between takes, click **Reset demo** in the header.
 
 | # | Click | Voice-over (one line) | Expected screen |
 |---|---|---|---|
