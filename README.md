@@ -8,7 +8,7 @@ A governed, agentic service that turns a hospital analyst's plain-language reque
 |---|---|
 | **Live link** | **https://jevwithwind.github.io/team10_prototype/** (GitHub Pages, once enabled) · guided click-through: **[`?tour=1`](https://jevwithwind.github.io/team10_prototype/?tour=1)** · slides: **[`/deck/`](https://jevwithwind.github.io/team10_prototype/deck/)** |
 | **Prototype** | [`index.html`](index.html), one self-contained page. Open it in any browser. **▶ Guided demo** in the header (or `?tour=1`) walks every step with a Next button; `?demo=1` preloads the demo for a free-hand run. |
-| **Slides (HTML)** | [`deck/index.html`](deck/index.html), 14 slides in the St. Joseph's palette. Arrow keys to move, `N` speaker notes, `F` full screen, `P` print to PDF. |
+| **Slides (HTML)** | [`deck/index.html`](deck/index.html), 10 slides in the St. Joseph's palette. Arrow keys to move, `N` speaker notes, `F` full screen, `P` print to PDF. |
 | **Slides (PowerPoint / PDF)** | [`deck/Team10_Proposal_Deck.pptx`](deck/Team10_Proposal_Deck.pptx) and [`deck/Team10_Proposal_Deck.pdf`](deck/Team10_Proposal_Deck.pdf) |
 | **Original prototype** | [`baseline/index.html`](baseline/index.html), kept untouched |
 
