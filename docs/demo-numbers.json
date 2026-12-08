@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-08",
+  "engine": "Chromium 158.0.8127.88",
+  "mode": "deterministic fallback",
+  "spec": "5,000 records, 5 named edge cases, minimum 25 each, seed 42 (?demo=1)",
+  "in_page_generation_ms": 3408,
+  "verdict": "Fit for the stated use",
+  "checks_passed": "14 of 14 scored (15 incl. 1 context)",
+  "utility_pct": 97.1,
+  "utility_ci_pct": [
+    94.3,
+    100.3
+  ],
+  "membership_auc": 0.487,
+  "copying": "0 exact / 0 identical",
+  "edge_case_rows": 549,
+  "edge_case_share_pct": 11,
+  "workflow_defects_found": "0/5/6",
+  "stability": {
+    "seeds": "1-20",
+    "pass": 17,
+    "review": 3,
+    "fail": 0,
+    "rows": [
+      {
+        "seed": 1,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 2,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 3,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 4,
+        "overall": "REVIEW",
+        "flagged": [
+          "Edge-case rates are not distorted REVIEW"
+        ]
+      },
+      {
+        "seed": 5,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 6,
+        "overall": "REVIEW",
+        "flagged": [
+          "Edge-case rates are not distorted REVIEW"
+        ]
+      },
+      {
+        "seed": 7,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 8,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 9,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 10,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 11,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 12,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 13,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 14,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 15,
+        "overall": "REVIEW",
+        "flagged": [
+          "No subgroup is misrepresented REVIEW"
+        ]
+      },
+      {
+        "seed": 16,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 17,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 18,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 19,
+        "overall": "PASS",
+        "flagged": []
+      },
+      {
+        "seed": 20,
+        "overall": "PASS",
+        "flagged": []
+      }
+    ]
+  }
+}
