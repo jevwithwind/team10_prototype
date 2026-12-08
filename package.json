@@ -1,0 +1,16 @@
+{
+  "name": "team10-synthetic-test-data-service",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Team 10 agentic synthetic test-data service prototype (St. Joseph's Health Care London)",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "python3 build.py && node test-engine.js && node test-agents.js && node test-page.js && node test-qa.js statement && node test-qa.js boundaries",
+    "test:e2e": "node test-e2e.js",
+    "deck": "node deck/build-deck.js",
+    "test:qa": "node test-qa.js controls && node test-qa.js stability"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}
