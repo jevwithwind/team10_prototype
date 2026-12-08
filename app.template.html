@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic Test-Data Service — Team 10 prototype</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;450;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Certificate of analysis.
+   The audience reads lab reports: a measured value, a reference
+   threshold, an out-of-range flag. So the page is a document of
+   record, not a dashboard. Ink on paper; colour is used only
+   where it carries meaning — the two validated chart series and
+   the four reserved status flags. Nothing is tinted for mood.
+   ============================================================ */
+:root{
+  color-scheme: light;
+  --surface-0:#faf9f6;        /* paper            */
+  --surface-1:#ffffff;        /* panel            */
+  --surface-2:#f2f1ec;        /* sunken           */
+  --text-primary:#1a1a17;
+  --text-secondary:#5c5c54;
+  --text-tertiary:#8a8a7e;
+  --border:#e4e2da;
+  --border-strong:#c9c6ba;
+  --series-1:#257de0;         /* validated chart pair — do not retune */
+  --series-2:#f47230;
+  --good:#0aac23; --warning:#fbb315; --serious:#f18a59; --critical:#dc3c3d;
+  --accent:#1a1a17;           /* actions are ink, not a brand hue */
+  --accent-soft:#f2f1ec;
+  --focus:#257de0;
+  --radius:4px;               /* a document has corners, not pills */
+  --rail:3px;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --surface-0:#15151a; --surface-1:#1d1d22; --surface-2:#26262c;
+    --text-primary:#ecece6; --text-secondary:#a4a49c; --text-tertiary:#7b7b74;
+    --border:#33333a; --border-strong:#4a4a52;
+    --series-1:#338ced; --series-2:#e76624;
+    --accent:#ecece6; --accent-soft:#26262c;
+    --focus:#5aa6f5;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --surface-0:#15151a; --surface-1:#1d1d22; --surface-2:#26262c;
+  --text-primary:#ecece6; --text-secondary:#a4a49c; --text-tertiary:#7b7b74;
+  --border:#33333a; --border-strong:#4a4a52;
+  --series-1:#338ced; --series-2:#e76624;
+  --accent:#ecece6; --accent-soft:#26262c;
+  --focus:#5aa6f5;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface-0);color:var(--text-primary);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums}
+.mono,td.num,th.num{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-variant-numeric:tabular-nums}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px 96px}
+:where(a):focus-visible,:where(button):focus-visible,:where(input):focus-visible,
+:where(textarea):focus-visible,:where(select):focus-visible,:where(summary):focus-visible,
+:where(label):focus-within{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+
+/* ---------- masthead ---------- */
+header{border-bottom:1px solid var(--border-strong);background:var(--surface-1);
+  position:sticky;top:0;z-index:50}
+.hd{max-width:1040px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;
+  gap:14px;flex-wrap:wrap}
+.logo{width:30px;height:30px;border-radius:2px;background:var(--text-primary);
+  color:var(--surface-1);display:grid;place-items:center;font-weight:600;font-size:11px;
+  letter-spacing:.04em;flex:none}
+.hd h1{font-family:"IBM Plex Serif",Georgia,serif;font-size:17px;margin:0;font-weight:600;
+  letter-spacing:-0.012em;line-height:1.25}
+.hd p{margin:1px 0 0;font-size:12.5px;color:var(--text-secondary)}
+.spacer{flex:1}
+.chip{font-size:12px;font-weight:500;padding:4px 10px;border-radius:2px;
+  border:1px solid var(--border-strong);color:var(--text-secondary);
+  background:var(--surface-1);white-space:nowrap}
+.chip.live{border-color:var(--good);color:var(--good)}
+.chip.det{border-color:var(--border-strong);color:var(--text-secondary)}
+:root[data-theme="dark"] .chip.det{color:var(--text-secondary)}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .chip.det{color:var(--text-secondary)}}
+button.ghost{background:none;border:1px solid var(--border-strong);color:var(--text-secondary);
+  border-radius:2px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer;
+  min-height:30px;transition:border-color .12s,color .12s}
+button.ghost:hover{border-color:var(--text-secondary);color:var(--text-primary)}
+
+/* ---------- the declaration: the most important sentence here ---------- */
+.safety{background:var(--surface-2);border-bottom:1px solid var(--border)}
+.safety div{max-width:1040px;margin:0 auto;padding:16px 24px;display:flex;gap:12px;
+  align-items:flex-start;font-size:14.5px;line-height:1.55;color:var(--text-secondary)}
+.safety div>span:first-child{color:var(--text-primary);font-size:15px;line-height:1.5;flex:none}
+.safety b{font-weight:600;color:var(--text-primary)}
+
+/* ---------- chain of custody ---------- */
+.pipe{display:flex;align-items:stretch;margin:28px 0 30px;background:var(--surface-1);
+  border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;flex-wrap:wrap}
+.node{flex:1 1 150px;min-width:0;padding:12px 14px;border-right:1px solid var(--border);
+  position:relative;border-top:2px solid transparent}
+.node:last-child{border-right:none}
+.node .k{font-size:12px;font-weight:500;color:var(--text-tertiary);
+  display:flex;align-items:center;gap:7px;letter-spacing:0}
+.node .nm{font-size:14px;font-weight:600;margin-top:2px;line-height:1.3;letter-spacing:-0.006em}
+.node .st{font-size:12.5px;color:var(--text-secondary);margin-top:1px}
+.node.gate{background:var(--surface-2);flex:0 1 136px}
+.node[data-state="run"]{border-top-color:var(--series-1)}
+.node[data-state="done"]{border-top-color:var(--good)}
+.node[data-state="wait"]{border-top-color:var(--warning)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border-strong);flex:none}
+.node.gate .dot{border-radius:1px}          /* a gate is a different kind of step */
+.node[data-state="run"] .dot{background:var(--series-1);animation:pulse 1.1s infinite}
+.node[data-state="done"] .dot{background:var(--good)}
+.node[data-state="wait"] .dot{background:var(--warning)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ---------- document sections ---------- */
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);
+  margin-bottom:22px;overflow:hidden;scroll-margin-top:76px}
+.card>h2{margin:0;padding:15px 22px;font-family:"IBM Plex Serif",Georgia,serif;
+  font-size:17px;font-weight:600;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:11px;letter-spacing:-0.01em}
+.card>h2 .num{width:21px;height:21px;border-radius:2px;background:var(--surface-2);
+  color:var(--text-secondary);display:grid;place-items:center;font-size:11.5px;
+  font-weight:600;flex:none;font-family:"IBM Plex Mono",monospace}
+.card .body{padding:22px}
+.muted{color:var(--text-secondary)}
+.small{font-size:13.5px}
+.tiny{font-size:12.5px}
+p{max-width:76ch}
+
+label.fl{display:block;font-size:13px;font-weight:500;color:var(--text-secondary);
+  margin-bottom:6px;letter-spacing:0}
+textarea,input[type=number],select{width:100%;background:var(--surface-0);
+  color:var(--text-primary);border:1px solid var(--border-strong);border-radius:2px;
+  padding:10px 12px;font:inherit;font-size:14.5px;resize:vertical;min-height:42px}
+textarea{line-height:1.6}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--focus);outline-offset:-1px;
+  border-color:var(--focus)}
+.btn{background:var(--accent);color:var(--surface-1);border:1px solid var(--accent);
+  border-radius:2px;padding:10px 18px;font:inherit;font-weight:500;font-size:14.5px;
+  cursor:pointer;min-height:42px;transition:opacity .12s}
+.btn:hover:not(:disabled){opacity:.86}
+.btn:disabled{opacity:.36;cursor:not-allowed}
+.btn.sec{background:var(--surface-1);color:var(--text-primary);border-color:var(--border-strong)}
+.btn.sec:hover:not(:disabled){border-color:var(--text-secondary);opacity:1}
+.btn.danger{background:var(--surface-1);color:var(--critical);border-color:var(--critical)}
+.row{display:flex;gap:11px;flex-wrap:wrap;align-items:center}
+
+.persona{display:flex;gap:14px;padding:16px;background:var(--surface-2);
+  border-radius:2px;margin-bottom:18px;border-left:var(--rail) solid var(--border-strong)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--text-primary);
+  color:var(--surface-1);display:grid;place-items:center;font-weight:500;flex:none;font-size:13px}
+
+/* ---------- specification ---------- */
+.specgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;
+  margin-bottom:18px}
+.ec{display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);
+  border-radius:2px;margin-bottom:6px;background:var(--surface-0);cursor:pointer;
+  transition:border-color .12s}
+.ec:hover{border-color:var(--border-strong)}
+.ec input{margin-top:3px;flex:none;accent-color:var(--text-primary);width:16px;height:16px}
+.ec .lb{font-size:14px}
+.gov{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+.gov span{font-size:12.5px;padding:4px 9px;border-radius:2px;background:var(--surface-2);
+  border:1px solid var(--border);color:var(--text-secondary)}
+
+/* ---------- the panel: result, reference, flag ---------- */
+.vgroup{font-size:13px;font-weight:600;color:var(--text-primary);
+  margin:26px 0 2px;padding-bottom:7px;border-bottom:1px solid var(--border-strong);
+  letter-spacing:0}
+.vgroup:first-child{margin-top:0}
+.v{display:flex;gap:14px;padding:14px 14px 14px 13px;border-bottom:1px solid var(--border);
+  align-items:flex-start;border-left:var(--rail) solid transparent;
+  margin-left:calc(var(--rail) * -1)}
+.v:last-child{border-bottom:none}
+/* the flag rail — the one place colour is allowed to be loud */
+.v:has(.badge.PASS){border-left-color:var(--good)}
+.v:has(.badge.REVIEW){border-left-color:var(--warning)}
+.v:has(.badge.FAIL){border-left-color:var(--critical)}
+.v:has(.badge.CONTEXT){border-left-color:var(--border-strong)}
+.v:has(.badge.FAIL){background:color-mix(in srgb,var(--critical) 4%,transparent)}
+.badge{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+  letter-spacing:.03em;padding:4px 8px;border-radius:2px;border:1px solid;min-width:82px;
+  justify-content:center;margin-top:2px;font-family:"IBM Plex Mono",monospace}
+.badge.PASS{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent);
+  background:color-mix(in srgb,var(--good) 8%,transparent)}
+.badge.REVIEW{color:#8a6100;border-color:color-mix(in srgb,var(--warning) 60%,transparent);
+  background:color-mix(in srgb,var(--warning) 14%,transparent)}
+:root[data-theme="dark"] .badge.REVIEW{color:var(--warning)}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .badge.REVIEW{color:var(--warning)}}
+.badge.FAIL{color:var(--critical);border-color:color-mix(in srgb,var(--critical) 45%,transparent);
+  background:color-mix(in srgb,var(--critical) 8%,transparent)}
+.badge.CONTEXT{color:var(--text-secondary);border-color:var(--border-strong);background:var(--surface-2)}
+.v .main{flex:1;min-width:0}
+.v .lbl{font-weight:600;font-size:15px;display:flex;gap:16px;align-items:baseline;
+  flex-wrap:wrap;letter-spacing:-0.008em}
+.v .val{font-weight:500;font-size:15px;margin-left:auto;text-align:right;
+  font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v .det{font-size:13.5px;color:var(--text-secondary);margin-top:5px;max-width:78ch}
+.v .thr{font-size:12.5px;color:var(--text-tertiary);margin-top:6px;
+  font-family:"IBM Plex Mono",monospace}
+
+/* ---------- the verdict ---------- */
+.headline{display:flex;gap:16px;align-items:center;padding:20px 22px;border-radius:2px;
+  margin-bottom:8px;border:1px solid;border-left-width:var(--rail)}
+.headline.PASS{border-color:var(--good);background:color-mix(in srgb,var(--good) 6%,transparent)}
+.headline.REVIEW{border-color:var(--warning);background:color-mix(in srgb,var(--warning) 10%,transparent)}
+.headline.FAIL{border-color:var(--critical);background:color-mix(in srgb,var(--critical) 6%,transparent)}
+.headline .big{font-family:"IBM Plex Serif",Georgia,serif;font-size:26px;font-weight:600;
+  letter-spacing:-0.02em;line-height:1.15}
+.headline .sub{font-size:14px;color:var(--text-secondary);margin-top:4px;max-width:70ch}
+@media (prefers-reduced-motion:no-preference){
+  .headline{animation:settle .32s cubic-bezier(.2,.7,.3,1)}
+  @keyframes settle{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+}
+
+/* ---------- chart ---------- */
+.chartbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.legend{display:flex;gap:16px;font-size:13px;align-items:center;color:var(--text-secondary)}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:6px;
+  vertical-align:-1px}
+svg{display:block;max-width:100%;overflow:visible}
+.tip{position:fixed;pointer-events:none;background:var(--text-primary);color:var(--surface-1);
+  padding:7px 10px;border-radius:2px;font-size:12.5px;z-index:200;opacity:0;
+  transition:opacity .09s;white-space:nowrap;font-family:"IBM Plex Mono",monospace}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border)}
+th{font-size:12.5px;color:var(--text-secondary);font-weight:600;
+  border-bottom:1px solid var(--border-strong)}
+td.num,th.num{text-align:right;font-size:13px}
+tbody tr:last-child td{border-bottom:none}
+.scroll{overflow-x:auto}
+
+details{border:1px solid var(--border);border-radius:2px;margin-top:12px;background:var(--surface-0)}
+details+details{margin-top:8px}
+details summary{padding:12px 14px;cursor:pointer;font-size:13.5px;font-weight:500;
+  color:var(--text-secondary);list-style:none;display:flex;align-items:center;gap:9px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+";font-family:"IBM Plex Mono",monospace;color:var(--text-tertiary);
+  font-size:14px;flex:none}
+details[open] summary::before{content:"–"}
+details summary:hover{color:var(--text-primary)}
+details .dc{padding:0 14px 14px}
+
+.statement{background:var(--surface-0);border:1px solid var(--border);border-radius:2px;
+  padding:20px 22px;font-size:14.5px;line-height:1.7;white-space:pre-wrap;max-width:74ch}
+.audit{font-size:13px}
+.audit .e{display:flex;gap:12px;align-items:baseline;padding:7px 0;
+  border-bottom:1px solid var(--border)}
+.audit .e:last-child{border-bottom:none}
+.audit .t{color:var(--text-tertiary);flex:none;font-family:"IBM Plex Mono",monospace;font-size:12px}
+.audit .a{flex:none;font-weight:600;min-width:100px;font-size:12.5px}
+.audit .a.human{color:var(--series-2)}
+.audit .a.agent{color:var(--series-1)}
+.audit .a.system{color:var(--text-tertiary)}
+.hidden{display:none !important}
+.verify{font-size:13px;margin-top:10px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.verify .ok{color:var(--good);font-weight:600;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+.verify .no{color:var(--critical);font-weight:600;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+.blockbox{border:1px solid var(--critical);border-left-width:var(--rail);
+  background:color-mix(in srgb,var(--critical) 5%,transparent);
+  border-radius:2px;padding:18px 20px;margin-top:18px}
+.blockbox h4{margin:0 0 9px;font-size:15px;font-weight:600;color:var(--critical);
+  font-family:"IBM Plex Serif",Georgia,serif}
+.ackbox{border:1px solid var(--warning);border-left-width:var(--rail);
+  background:color-mix(in srgb,var(--warning) 8%,transparent);
+  border-radius:2px;padding:18px 20px;margin-top:18px}
+.ackbox h4{margin:0 0 11px;font-size:15px;font-weight:600;
+  font-family:"IBM Plex Serif",Georgia,serif}
+.ackbox label{display:flex;gap:11px;align-items:flex-start;padding:7px 0;font-size:14px;
+  cursor:pointer}
+.ackbox input{margin-top:3px;flex:none;accent-color:var(--text-primary);width:16px;height:16px}
+.wfrow{display:grid;grid-template-columns:minmax(150px,1fr) minmax(120px,auto) 2fr;gap:14px;
+  padding:11px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.wfrow:last-child{border-bottom:none}
+.wfrow .m{font-weight:600}
+.wfrow .r{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--text-primary)}
+.wfrow .b{color:var(--text-secondary);font-size:13px}
+.fc{font-size:13.5px;margin-top:10px;padding:11px 13px;border-radius:2px;line-height:1.55}
+.fc.ok{color:var(--text-secondary);padding:7px 0}
+.fc.review{border:1px solid var(--warning);border-left:var(--rail) solid var(--warning);
+  background:color-mix(in srgb,var(--warning) 8%,transparent)}
+.fc.fail{border:1px solid var(--critical);border-left:var(--rail) solid var(--critical);
+  background:color-mix(in srgb,var(--critical) 5%,transparent)}
+.fc b{font-weight:600}
+.assume{border:1px solid var(--warning);border-left:var(--rail) solid var(--warning);
+  background:color-mix(in srgb,var(--warning) 8%,transparent);
+  border-radius:2px;padding:12px 14px;font-size:13.5px;margin-bottom:13px;max-width:none}
+.prog{height:2px;background:var(--surface-2);border-radius:0;overflow:hidden;margin:12px 0}
+.prog i{display:block;height:100%;background:var(--text-primary);width:0;transition:width .25s}
+.err{border:1px solid var(--critical);border-left:var(--rail) solid var(--critical);
+  background:color-mix(in srgb,var(--critical) 5%,transparent);
+  border-radius:2px;padding:13px 15px;font-size:14px;margin-top:13px}
+footer{border-top:1px solid var(--border-strong);margin-top:36px;padding-top:22px;
+  font-size:12.5px;color:var(--text-tertiary)}
+footer p{max-width:80ch}
+footer a{color:var(--text-secondary)}
+.cites{columns:2;column-gap:32px}
+.cites p{break-inside:avoid;max-width:none}
+@media (max-width:860px){.wrap{padding:0 18px 72px}.hd{padding:12px 18px}.safety div{padding:14px 18px}}
+@media (max-width:720px){
+  .cites{columns:1}
+  .node,.node.gate{flex:1 1 100%;border-right:none;border-bottom:1px solid var(--border);
+    border-top:none;border-left:2px solid transparent}
+  .node[data-state="run"]{border-left-color:var(--series-1)}
+  .node[data-state="done"]{border-left-color:var(--good)}
+  .node[data-state="wait"]{border-left-color:var(--warning)}
+  .node:last-child{border-bottom:none}
+  .card .body{padding:18px}
+  .card>h2{padding:14px 18px}
+  .v{gap:11px;flex-wrap:wrap}
+  .v .lbl{gap:4px;flex-direction:column;align-items:flex-start}
+  .v .val{margin-left:0;text-align:left}
+  .headline .big{font-size:22px}
+  .wfrow{grid-template-columns:1fr;gap:3px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="logo">SD</div>
+    <div>
+      <h1>Synthetic Test-Data Service</h1>
+      <p>Agentic workflow prototype &middot; Team 10 &middot; St. Joseph's Health Care London</p>
+    </div>
+    <div class="spacer"></div>
+    <span class="chip" id="modeChip">checking model access…</span>
+    <button class="ghost" id="themeBtn">Theme</button>
+  </div>
+</header>
+
+<div class="safety">
+  <div>
+    <span aria-hidden="true">&#9888;</span>
+    <span><b>No real patient data is used anywhere in this prototype.</b> The "source extract" below is itself synthetic — a stand-in for the privacy-approved hospital extract that would sit in that slot inside the hospital perimeter. Every fidelity, utility and privacy number on this page is genuinely computed; only the contents of that slot change in production.</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="pipe" id="pipe">
+    <div class="node" data-node="a1" data-state="idle"><div class="k"><span class="dot"></span>Agent 1</div><div class="nm">Scoping</div><div class="st">waiting</div></div>
+    <div class="node gate" data-node="g1" data-state="idle"><div class="k"><span class="dot"></span>Human gate</div><div class="nm">Approve spec</div><div class="st">—</div></div>
+    <div class="node" data-node="a2" data-state="idle"><div class="k"><span class="dot"></span>Agent 2</div><div class="nm">Generation</div><div class="st">—</div></div>
+    <div class="node" data-node="a3" data-state="idle"><div class="k"><span class="dot"></span>Agent 3</div><div class="nm">Quality &amp; privacy</div><div class="st">—</div></div>
+    <div class="node" data-node="a4" data-state="idle"><div class="k"><span class="dot"></span>Agent 4</div><div class="nm">Reporting</div><div class="st">—</div></div>
+    <div class="node gate" data-node="g2" data-state="idle"><div class="k"><span class="dot"></span>Human gate</div><div class="nm">Approve release</div><div class="st">—</div></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card" id="card1">
+    <h2><span class="num">1</span>The request</h2>
+    <div class="body">
+      <div class="persona">
+        <div class="avatar">PR</div>
+        <div>
+          <div style="font-weight:650">Priya Raman — Clinical Informatics Analyst, Digital Health &amp; ITS</div>
+          <div class="small muted">Go-live for a new ambulatory no-show outreach and rebooking workflow is in six weeks. Priya has to test it against realistic appointment data before it touches a real clinic. A privacy-approved extract takes weeks to arrange; hand-built dummy rows miss the cases that break things.</div>
+        </div>
+      </div>
+      <label class="fl" for="req">Request, in your own words</label>
+      <textarea id="req" rows="4">I need test data for the new ambulatory no-show outreach workflow going live at the clinic. Around 5,000 appointments with realistic attendance patterns. It has to include the awkward cases that break our logic: patients who need an interpreter and don't turn up, accessible-transport bookings cancelled at the last minute, repeat no-shows, paediatric patients, and people travelling a long way.</textarea>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="runScope">Run scoping agent</button>
+        <span class="tiny muted" id="scopeHint">Turns the request into a reviewable data specification. You approve it before anything is generated.</span>
+      </div>
+      <div class="prog hidden" id="scopeProg"><i></i></div>
+      <div id="scopeErr"></div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card hidden" id="card2">
+    <h2><span class="num">2</span>Human gate — review the specification</h2>
+    <div class="body">
+      <p class="small muted" style="margin-top:0">The scoping agent drafted this from the request. Nothing is generated until you approve it. Change anything you like.</p>
+      <div class="specgrid">
+        <div>
+          <label class="fl" for="nrec">Records</label>
+          <input type="number" id="nrec" min="50" max="8000" step="50">
+        </div>
+        <div>
+          <label class="fl" for="ecmin">Minimum per edge case</label>
+          <input type="number" id="ecmin" min="0" max="300" step="5">
+        </div>
+        <div>
+          <label class="fl" for="seed">Seed (reproducibility)</label>
+          <input type="number" id="seed" min="1" max="999999">
+        </div>
+      </div>
+      <label class="fl" for="iuse">Intended use — the dataset is labelled and gated against this</label>
+      <textarea id="iuse" rows="2"></textarea>
+      <div style="margin-top:14px">
+        <label class="fl">Edge cases the data must contain</label>
+        <div id="ecList"></div>
+        <div id="ecForecast"></div>
+      </div>
+      <div style="margin-top:14px">
+        <label class="fl">Governance requirements flagged for this request</label>
+        <div class="gov" id="govList"></div>
+        <div class="tiny muted" style="margin-top:7px">Flagged from the request, not from a live policy engine. A production service would resolve these against the hospital's own data-governance register before release.</div>
+      </div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn" id="approveSpec">Approve specification and generate</button>
+        <button class="btn sec" id="backEdit">Change the request</button>
+      </div>
+      <div id="specErr"></div>
+      <div class="prog hidden" id="genProg"><i></i></div>
+      <div class="tiny muted hidden" id="genStatus" style="margin-top:6px"></div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card hidden" id="card3">
+    <h2><span class="num">3</span>Quality and privacy report</h2>
+    <div class="body">
+      <div class="headline" id="headline">
+        <div>
+          <div class="big" id="hlVerdict"></div>
+          <div class="sub" id="hlSub"></div>
+        </div>
+      </div>
+      <div class="tiny muted" id="runMeta" style="margin:10px 0 18px"></div>
+      <div id="warnBox"></div>
+      <div id="verdicts"></div>
+
+      <div style="margin-top:24px">
+        <div class="vgroup">Distribution check</div>
+        <div class="chartbar">
+          <select id="varSel" style="width:auto;min-width:210px"></select>
+          <div class="legend">
+            <span><i style="background:var(--series-1)"></i>Real source extract</span>
+            <span><i style="background:var(--series-2)"></i>Synthetic</span>
+          </div>
+          <div class="spacer" style="flex:1"></div>
+          <button class="ghost" id="tblBtn">Show as table</button>
+        </div>
+        <div id="chart"></div>
+        <div id="chartTable" class="hidden scroll"></div>
+      </div>
+
+      <details>
+        <summary>What the no-show model learned — synthetic against real</summary>
+        <div class="dc scroll" id="coefTable"></div>
+      </details>
+      <details>
+        <summary>Edge-case coverage</summary>
+        <div class="dc scroll" id="covTable"></div>
+      </details>
+      <details>
+        <summary>Reference profile and where every parameter came from</summary>
+        <div class="dc scroll" id="provTable"></div>
+      </details>
+      <details id="wfDetails">
+        <summary>Workflow outcomes — assumptions for a business case, not measurements</summary>
+        <div class="dc" id="wfPanel"></div>
+      </details>
+
+      <div class="row" style="margin-top:18px">
+        <button class="btn" id="runReport">Run reporting agent</button>
+        <span class="tiny muted">Writes the plain-language statement that travels with the dataset.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="card hidden" id="card4">
+    <h2><span class="num">4</span>Human gate — release decision</h2>
+    <div class="body">
+      <label class="fl">Data quality and privacy statement</label>
+      <div class="statement" id="statement"></div>
+      <div id="verifyLine" class="verify"></div>
+      <div class="tiny muted" style="margin-top:6px" id="stmtSrc"></div>
+
+      <div id="gateBlock"></div>
+
+      <div class="row" style="margin-top:18px">
+        <button class="btn" id="approveRelease">Approve release</button>
+        <button class="btn danger" id="rejectRelease">Reject and revise</button>
+      </div>
+      <div class="hidden" id="released" style="margin-top:18px">
+        <div class="headline PASS" style="margin-bottom:14px">
+          <div>
+            <div class="big">Released</div>
+            <div class="sub" id="relSub"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn sec" id="dlCsv">Download dataset (CSV)</button>
+          <button class="btn sec" id="dlRep">Download statement (Markdown)</button>
+          <button class="btn sec" id="copyCsv">Copy first 20 rows</button>
+        </div>
+        <div class="tiny muted" style="margin-top:9px" id="dlNote"></div>
+        <div class="scroll" style="margin-top:14px"><div id="preview"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Audit log</h2>
+    <div class="body audit" id="audit"></div>
+  </div>
+
+  <footer>
+    <p><b>Team 10 — CEMS Global Online Elective, Digital Innovation Studio.</b> Prototype built for St. Joseph's Health Care London. Synthetic, public and assumed data only; no real patient data, and no non-public client information.</p>
+    <p><b>Reproducibility note.</b> The generator is seeded and uses no clock or random source of its own, so the same specification and seed reproduce the same dataset byte for byte <i>within one browser engine</i>. Across engines the result can differ: JavaScript does not require <code>Math.log</code>, <code>Math.exp</code> or <code>Math.cos</code> to be rounded identically, and the Gaussian sampler is built on them, so a last-digit difference can change a draw. Measured: an identical run gave a distribution distance of 1.96× the noise floor under Node and 1.85× in this browser — the same verdict and the same structure, different draws. For an audit, re-run on the platform named in the record. Making this engine-independent means replacing the Gaussian sampler with integer-only arithmetic, which is a next-phase change.</p>
+    <p>Sources the measurements and parameters lean on:</p>
+    <div class="cites tiny">
+      <p>El Emam K, Mosquera L, Bass J. <i>Evaluating Identity Disclosure Risk in Fully Synthetic Health Data.</i> J Med Internet Res 2020;22(11):e23139 — source of the 0.09 meaningful-identity-disclosure benchmark.</p>
+      <p>El Emam K, Mosquera L, Fang X, El-Hussuna A. <i>An evaluation of the replicability of analyses using synthetic health data.</i> Sci Rep 2024;14:6978 — sequential synthesis outperformed a GAN.</p>
+      <p>Vogel L. <i>Part one of a series on no-shows.</i> CMAJ 2020;192(6):E149 — Canadian no-show rates 10–25% across settings.</p>
+      <p>Lacy-Nichols J et al. <i>Prevalence of no-shows in academic family medicine.</i> Can Fam Physician 2020;66(5):349 — 7.8% overall (range 6.3–9.0).</p>
+      <p>Ravenscroft B et al. <i>Effects of Booking Horizon Reduction on Cancellation Rates.</i> MDM Policy &amp; Practice 2024 — Ontario outpatient booking horizon and no-show relationship.</p>
+      <p>Information and Privacy Commissioner of Ontario, PHIPA Decision 175 (2022) and De-identification Guidelines (updated 15 Oct 2025) — de-identifying personal health information is itself a <i>use</i> under PHIPA.</p>
+      <p>St. Joseph's Health Care London, <i>An introduction</i> (C. Otte, 18 Sep 2026) — organisational scale and site mix.</p>
+    </div>
+  </footer>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+/*__ENGINE__*/
+</script>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const el = (t, cls, txt) => { const n = document.createElement(t); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+const fmtTime = () => new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let STATE = { spec:null, result:null, statement:null, statementSource:null, sample:null, downloads:null,
+  released:false, verification:null, rejected:null, overrideReason:null, split:null };
+function getSplit(){ if (!STATE.split) STATE.split = SDE.makeSplit(); return STATE.split; }
+
+/* ================= audit log ================= */
+const AUDIT = [];
+function log(actor, kind, text){
+  AUDIT.push({t:fmtTime(), actor, kind, text});
+  const box = $('#audit');
+  const e = el('div','e');
+  e.appendChild(el('span','t', AUDIT[AUDIT.length-1].t));
+  e.appendChild(el('span','a '+kind, actor));
+  e.appendChild(el('span','x', text));
+  box.appendChild(e);
+}
+function setNode(k, state, status){
+  const n = document.querySelector('[data-node="'+k+'"]');
+  if (!n) return;
+  n.dataset.state = state;
+  if (status != null) n.querySelector('.st').textContent = status;
+}
+
+/* ================= theme ================= */
+$('#themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
+  document.documentElement.setAttribute('data-theme', next);
+  if (STATE.result) drawChart();
+});
+
+/* ================= capability wiring ================= */
+(async function initCaps(){
+  try {
+    if (window.claude && claude.use) {
+      const [s, d] = await Promise.all([
+        claude.use('sample').catch(()=>null),
+        claude.use('downloads').catch(()=>null)
+      ]);
+      STATE.sample = s; STATE.downloads = d;
+    }
+  } catch(e){ /* absence is a supported state */ }
+  const chip = $('#modeChip');
+  if (STATE.sample){ chip.textContent = 'Agents 1 & 4: live model'; chip.className = 'chip live'; }
+  else { chip.textContent = 'Agents 1 & 4: deterministic fallback'; chip.className = 'chip det'; }
+  log('system','system', STATE.sample
+    ? 'Language model available. Scoping and reporting agents will call it; generation and all measurement stay deterministic.'
+    : 'No language model in this view. Scoping and reporting fall back to deterministic rules. Measurements are unaffected — they never used a model.');
+})();
+
+/* ================= Agent 1 — scoping ================= */
+const EC_KEYS = Object.keys(SDE.EDGE_CASES);
+
+function fallbackScope(text){
+  const t = (text||'').toLowerCase();
+  const picked = [];
+  const hit = (k, words) => { if (words.some(w => t.includes(w))) picked.push(k); };
+  hit('interpreter_no_show', ['interpreter','translat','language']);
+  hit('accessible_transport_late_cancel', ['transport','accessib','wheelchair','mobility']);
+  hit('repeat_no_show', ['repeat','prior','history','frequent']);
+  hit('paediatric', ['paediatric','pediatric','child','under 18','young']);
+  hit('long_distance', ['distance','far','travel','rural','long way']);
+  hit('very_elderly', ['elderly','older','senior','80']);
+  hit('same_day_booking', ['same day','same-day','walk-in','urgent']);
+  const m = t.replace(/,/g,'').match(/(\d{2,5})\s*(appointments|records|rows|patients)?/);
+  let n = m ? parseInt(m[1],10) : 2000;
+  if (!isFinite(n) || n < 50) n = 2000;
+  return {
+    n_records: Math.min(8000, n),
+    edge_case_minimum: 25,
+    seed: 42,
+    intended_use: 'Pre-go-live testing of an ambulatory no-show outreach and rebooking workflow',
+    required_edge_cases: picked.length ? picked : ['repeat_no_show'],
+    governance: ['PHIPA — no personal health information used','Purpose limitation: software testing only','Approved hosting','Access control: named requester','Retention: delete at go-live','Not for clinical or research conclusions']
+  };
+}
+
+async function modelScope(text){
+  const prompt =
+`You are the scoping agent of a hospital synthetic test-data service at St. Joseph's Health Care London, Ontario.
+Turn the analyst's request below into a minimal data specification. Minimal means: only what the stated purpose needs.
+
+Allowed edge-case keys, use only these exact strings:
+${EC_KEYS.map(k => '- ' + k + ': ' + SDE.EDGE_CASES[k].label).join('\n')}
+
+Reply with JSON only, no prose, no code fences, exactly this shape:
+{"n_records": <integer 50-8000>,
+ "edge_case_minimum": <integer 0-300>,
+ "intended_use": "<one sentence naming the specific purpose>",
+ "required_edge_cases": ["<key>", ...],
+ "governance": ["<short requirement>", ...]}
+
+Keep the edge-case minimum proportionate: the forced edge-case rows should stay under about a tenth of n_records, or the dataset stops being representative. If the analyst asks for a minimum that would exceed that, raise n_records rather than dropping their edge cases.
+
+Governance must reflect Ontario hospital practice: PHIPA, purpose limitation, approved hosting, access control, retention, and a statement that synthetic output is not clinical or research evidence. Keep each item under 9 words.
+
+Analyst request:
+"""${text}"""`;
+  let raw;
+  try {
+    if (typeof STATE.sample.json === 'function') raw = await STATE.sample.json(prompt, {modelTier:'default'});
+    else raw = JSON.parse((await STATE.sample(prompt, {modelTier:'default'})).text.replace(/```json|```/g,'').trim());
+  } catch(e){
+    const r = await STATE.sample(prompt, {modelTier:'default'});
+    const m = r.text.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('no JSON in model reply');
+    raw = JSON.parse(m[0]);
+  }
+  // Never trust the model's output. Validate and clamp everything before it
+  // reaches the pipeline; fall back field by field.
+  const fb = fallbackScope(text);
+  const n = parseInt(raw && raw.n_records, 10);
+  const mn = parseInt(raw && raw.edge_case_minimum, 10);
+  const keys = Array.isArray(raw && raw.required_edge_cases)
+    ? raw.required_edge_cases.filter(k => EC_KEYS.indexOf(k) !== -1) : [];
+  const gov = Array.isArray(raw && raw.governance)
+    ? raw.governance.filter(g => typeof g === 'string' && g.length < 120).slice(0,8) : fb.governance;
+  return {
+    n_records: (isFinite(n) && n >= 50 && n <= 8000) ? n : fb.n_records,
+    edge_case_minimum: (isFinite(mn) && mn >= 0 && mn <= 300) ? mn : 25,
+    seed: 42,
+    intended_use: (typeof (raw && raw.intended_use) === 'string' && raw.intended_use.length > 8 && raw.intended_use.length < 260)
+      ? raw.intended_use : fb.intended_use,
+    required_edge_cases: keys.length ? keys : fb.required_edge_cases,
+    governance: gov.length ? gov : fb.governance
+  };
+}
+
+$('#runScope').addEventListener('click', async () => {
+  const text = $('#req').value.trim();
+  if (!text){ $('#req').focus(); return; }
+  $('#runScope').disabled = true;
+  $('#scopeProg').classList.remove('hidden');
+  $('#scopeProg').querySelector('i').style.width = '45%';
+  $('#scopeErr').innerHTML = '';
+  setNode('a1','run','reading the request');
+  log('Human','human','Submitted a request for test data.');
+
+  let spec, usedModel = false;
+  try {
+    if (STATE.sample){ spec = await modelScope(text); usedModel = true; }
+    else spec = fallbackScope(text);
+  } catch(e){
+    spec = fallbackScope(text);
+    const w = el('div','err','The scoping model could not be reached, so the deterministic rules drafted this specification instead. Everything downstream is unaffected.');
+    $('#scopeErr').appendChild(w);
+    log('system','system','Scoping model unavailable — fell back to deterministic rules.');
+  }
+  $('#scopeProg').querySelector('i').style.width = '100%';
+  await sleep(180);
+  $('#scopeProg').classList.add('hidden');
+  setNode('a1','done', usedModel ? 'drafted by model' : 'drafted by rules');
+  setNode('g1','wait','your decision');
+  log('Agent 1 · Scoping','agent','Drafted a specification: ' + spec.n_records + ' records, '
+    + spec.required_edge_cases.length + ' required edge case(s), minimum ' + spec.edge_case_minimum + ' each.'
+    + (usedModel ? '' : ' (deterministic rules)'));
+  STATE.spec = spec;
+  renderSpec(spec);
+  $('#card2').classList.remove('hidden');
+  $('#card2').scrollIntoView({behavior:'smooth', block:'nearest'});
+  $('#runScope').disabled = false;
+});
+
+function renderSpec(spec){
+  $('#nrec').value = spec.n_records;
+  $('#ecmin').value = spec.edge_case_minimum;
+  $('#seed').value = spec.seed;
+  $('#iuse').value = spec.intended_use;
+  const list = $('#ecList'); list.innerHTML = '';
+  EC_KEYS.forEach(k => {
+    const row = el('label','ec');
+    const cb = el('input'); cb.type='checkbox'; cb.value=k;
+    cb.checked = spec.required_edge_cases.indexOf(k) !== -1;
+    row.appendChild(cb);
+    row.appendChild(el('span','lb', SDE.EDGE_CASES[k].label));
+    list.appendChild(row);
+  });
+  const gov = $('#govList'); gov.innerHTML = '';
+  spec.governance.forEach(g => gov.appendChild(el('span', null, g)));
+  renderForecast();
+}
+
+// Tell the person what their numbers will cost before they spend two seconds
+// generating. Oversampling rare cases is legitimate; it just has a price, and
+// they should see it at the gate rather than discover it in the report.
+function renderForecast(){
+  const box = $('#ecForecast');
+  if (!box || !STATE.spec) return;
+  box.innerHTML = '';
+  const n = parseInt($('#nrec').value, 10);
+  const min = parseInt($('#ecmin').value, 10);
+  if (!isFinite(n) || !isFinite(min) || n < 1) return;
+  const keys = Array.from($('#ecList').querySelectorAll('input:checked')).map(i => i.value);
+  let f;
+  try { f = SDE.forecast({ n_records:n, edge_case_minimum:min, required_edge_cases:keys }, getSplit().train); }
+  catch(e){ return; }
+
+  const share = (f.share * 100).toFixed(1) + '%';
+  const d = el('div', 'fc ' + (f.band === 'infeasible' ? 'fail' : f.band));
+  if (f.band === 'infeasible'){
+    d.appendChild(el('b', null, 'These minimums do not fit. '));
+    d.appendChild(el('span', null, (f.warnings || [''])[0]));
+  } else if (f.band === 'ok'){
+    d.appendChild(el('span', null, keys.length
+      ? f.edgeRows.toLocaleString() + ' of your ' + n.toLocaleString() + ' records (' + share + ') will be edge cases — a mix the quality report should accept.'
+      : 'No edge cases required, so every record is drawn naturally.'));
+  } else {
+    const verb = f.band === 'fail' ? 'is likely to fail the quality report, which blocks release' : 'is likely to come back for review';
+    d.appendChild(el('b', null, 'Heads up: '));
+    d.appendChild(el('span', null, 'these minimums need ' + f.edgeRows.toLocaleString() + ' of your '
+      + n.toLocaleString() + ' records (' + share + ') to be edge cases. Past roughly one record in eight, the released set stops looking like the clinic, so it ' + verb
+      + '. The report will say the cause is this request rather than the generator.'
+      + (f.suggestedRecords ? ' Raise the records to about ' + f.suggestedRecords.toLocaleString() + ', or lower the minimum.' : ' Lower the minimum, or ask for fewer edge cases.')));
+  }
+  box.appendChild(d);
+}
+['#nrec','#ecmin'].forEach(sel => {
+  const n = $(sel);
+  if (n) n.addEventListener('input', renderForecast);
+});
+$('#ecList').addEventListener('change', renderForecast);
+
+$('#backEdit').addEventListener('click', () => {
+  $('#card2').classList.add('hidden');
+  setNode('g1','idle','—'); setNode('a1','idle','waiting');
+  $('#req').focus();
+});
+
+/* ================= stale state ================= */
+// Regenerating must not leave the previous run's statement or released panel
+// on screen: the QA review found an exported dataset could be read alongside
+// a statement describing a different one.
+function resetDownstream(reason){
+  const had = STATE.result || STATE.statement || STATE.released;
+  STATE.result = null; STATE.statement = null; STATE.statementSource = null;
+  STATE.verification = null; STATE.rejected = null; STATE.overrideReason = null; STATE.released = false;
+  $('#card3').classList.add('hidden');
+  $('#card4').classList.add('hidden');
+  $('#released').classList.add('hidden');
+  $('#statement').textContent = '';
+  $('#verifyLine').innerHTML = '';
+  $('#stmtSrc').textContent = '';
+  $('#gateBlock').innerHTML = '';
+  $('#preview').innerHTML = '';
+  $('#verdicts').innerHTML = '';
+  $('#warnBox').innerHTML = '';
+  setNode('a2','idle','—'); setNode('a3','idle','—');
+  setNode('a4','idle','—'); setNode('g2','idle','—');
+  if (had && reason) log('system','system', reason);
+}
+
+/* ================= Agents 2 & 3 ================= */
+$('#approveSpec').addEventListener('click', async () => {
+  // Validate rather than silently coerce. Quietly turning seed 0 into 42 means
+  // the number shown is not the number used, and reproducibility is the whole
+  // point of showing a seed.
+  const errs = [];
+  const intOf = (sel, name, lo, hi) => {
+    const raw = $(sel).value.trim();
+    if (!/^-?\d+$/.test(raw)) { errs.push(name + ' must be a whole number.'); return null; }
+    const n = parseInt(raw, 10);
+    if (n < lo || n > hi) { errs.push(name + ' must be between ' + lo + ' and ' + hi + ' (you entered ' + n + ').'); return null; }
+    return n;
+  };
+  const nRec = intOf('#nrec', 'Record count', 50, 8000);
+  const ecMin = intOf('#ecmin', 'Minimum per edge case', 0, 300);
+  const seedV = intOf('#seed', 'Seed', 1, 999999);
+  const use = $('#iuse').value.trim();
+  if (!use) errs.push('An intended use is required: the dataset is labelled and gated against it.');
+  $('#specErr').innerHTML = '';
+  if (errs.length) {
+    const box = el('div','err');
+    box.appendChild(el('div', null, 'Nothing was generated. Fix these first:'));
+    const ul = el('ul'); ul.style.margin = '6px 0 0'; ul.style.paddingLeft = '18px';
+    errs.forEach(x => ul.appendChild(el('li','small', x)));
+    box.appendChild(ul);
+    $('#specErr').appendChild(box);
+    log('system','system','Specification rejected: ' + errs.join(' '));
+    return;
+  }
+  resetDownstream('Specification changed — the previous report, statement and released dataset were cleared.');
+  const spec = {
+    n_records: nRec, edge_case_minimum: ecMin, seed: seedV, intended_use: use,
+    required_edge_cases: Array.from($('#ecList').querySelectorAll('input:checked')).map(i => i.value),
+    governance: STATE.spec.governance
+  };
+  STATE.spec = spec;
+  setNode('g1','done','approved');
+  log('Human','human','Approved the specification — ' + spec.n_records + ' records, seed ' + spec.seed
+    + ', intended use: ' + spec.intended_use);
+
+  const btn = $('#approveSpec'); btn.disabled = true;
+  const prog = $('#genProg'), bar = prog.querySelector('i'), st = $('#genStatus');
+  prog.classList.remove('hidden'); st.classList.remove('hidden');
+
+  const step = async (pct, msg, node, nodeMsg) => {
+    bar.style.width = pct + '%'; st.textContent = msg;
+    if (node) setNode(node,'run',nodeMsg);
+    await sleep(40); await new Promise(r => requestAnimationFrame(r));
+  };
+
+  try {
+    await step(12,'Building the source extract stand-in…','a2','reading source');
+    await step(30,'Learning the distributions and relationships from the source…','a2','learning');
+    await sleep(30);
+    await step(55,'Generating records by sequential synthesis…','a2','generating');
+
+    const t0 = performance.now();
+    const result = SDE.run(spec, { split: getSplit() });
+    const ms = Math.round(performance.now() - t0);
+    if (result.infeasible) {
+      prog.classList.add('hidden'); st.classList.add('hidden');
+      const box = el('div','err');
+      box.appendChild(el('div', null, (result.warnings || ['The request could not be satisfied.'])[0]));
+      $('#specErr').appendChild(box);
+      setNode('a2','idle','refused');
+      log('Agent 2 · Generation','agent','Refused the request: ' + (result.warnings || [''])[0]);
+      btn.disabled = false;
+      return;
+    }
+
+    setNode('a2','done', result.rows.length + ' records');
+    log('Agent 2 · Generation','agent','Generated ' + result.rows.length + ' records by sequential synthesis from the source extract'
+      + (result.topupCount ? ', including ' + result.topupCount + ' added to meet edge-case minimums' : '') + '. Seed ' + spec.seed + '.');
+
+    await step(78,'Measuring fidelity, utility and privacy…','a3','measuring');
+    await sleep(30);
+    await step(100,'Done.','a3', result.overall.toLowerCase());
+    setNode('a3','done', result.overall);
+
+    STATE.result = result;
+    log('Agent 3 · Quality & privacy','agent','Ran ' + result.verdicts.length + ' checks in ' + ms + ' ms. Overall verdict: ' + result.overall + '.');
+
+    renderResult(result, ms);
+    prog.classList.add('hidden'); st.classList.add('hidden');
+    $('#card3').classList.remove('hidden');
+    $('#card3').scrollIntoView({behavior:'smooth', block:'nearest'});
+  } catch(e){
+    prog.classList.add('hidden'); st.classList.add('hidden');
+    const w = el('div','err','Generation failed: ' + (e && e.message ? e.message : 'unknown error') + '. Try a smaller number of records.');
+    $('#card2').querySelector('.body').appendChild(w);
+    setNode('a2','idle','failed');
+    log('system','system','Generation failed: ' + (e && e.message));
+  }
+  btn.disabled = false;
+});
+
+/* ================= rendering the report ================= */
+function renderResult(res, ms){
+  const hl = $('#headline');
+  hl.className = 'headline ' + res.overall;
+  const words = {
+    PASS:['Fit for the stated use','Every check passed. The dataset can be released for the purpose on the specification.'],
+    REVIEW:['Needs your judgement','The checks found something that matters for some uses but not others. Read the flagged checks before releasing.'],
+    FAIL:['Not fit for release','At least one check failed. Releasing this dataset would risk a wrong conclusion or a privacy exposure.']
+  }[res.overall];
+  $('#hlVerdict').textContent = words[0];
+  $('#hlSub').textContent = words[1];
+  $('#runMeta').textContent = res.rows.length + ' records generated in ' + ms + ' ms · seed ' + res.seed
+    + ' (the same specification and seed reproduce this dataset exactly in the same browser) · measured against a source extract of ' + res.sourceTrainN
+    + ' records with ' + res.sourceHoldoutN + ' held back for the utility test'
+    + (res.topupCount ? ' · ' + res.topupCount + ' records added for edge-case coverage' : '');
+
+  const wb = $('#warnBox'); wb.innerHTML = '';
+  (res.warnings || []).forEach(w => {
+    const d = el('div','assume');
+    d.appendChild(el('span', null, '⚠ ' + w));
+    wb.appendChild(d);
+  });
+
+  const wf = $('#wfPanel'); wf.innerHTML = '';
+  if (res.workflow) {
+    wf.appendChild(el('div','assume', res.workflow.disclaimer));
+    res.workflow.items.forEach(it => {
+      const row = el('div','wfrow');
+      row.appendChild(el('div','m', it.metric));
+      row.appendChild(el('div','r', it.range));
+      row.appendChild(el('div','b', it.basis));
+      wf.appendChild(row);
+    });
+  }
+
+  const box = $('#verdicts'); box.innerHTML = '';
+  let group = null;
+  res.verdicts.forEach(v => {
+    if (v.group !== group){ group = v.group; box.appendChild(el('div','vgroup', group)); }
+    const row = el('div','v');
+    const b = el('div','badge ' + v.status);
+    b.appendChild(el('span', null, v.status === 'PASS' ? '✓' : v.status === 'FAIL' ? '✕' : v.status === 'REVIEW' ? '!' : 'i'));
+    b.appendChild(el('span', null, v.status));
+    row.appendChild(b);
+    const main = el('div','main');
+    const lbl = el('div','lbl');
+    lbl.appendChild(el('span', null, v.label));
+    lbl.appendChild(el('span','val', v.display));
+    main.appendChild(lbl);
+    main.appendChild(el('div','det', v.detail));
+    main.appendChild(el('div','thr','Threshold ' + v.threshold + ' · ' + v.provenance));
+    row.appendChild(main);
+    box.appendChild(row);
+  });
+
+  const sel = $('#varSel'); sel.innerHTML = '';
+  res.fidelity.per_variable.forEach(p => {
+    const o = el('option', null, p.field.replace(/_/g,' ') + '  (TVD ' + p.tvd.toFixed(3) + ')');
+    o.value = p.field; sel.appendChild(o);
+  });
+  sel.value = res.fidelity.per_variable[0].field;
+  drawChart();
+
+  // coefficients
+  const ct = el('table');
+  ct.innerHTML = '<thead><tr><th>Driver of not attending</th><th class="num">Real data</th><th class="num">Synthetic</th><th>Direction</th></tr></thead>';
+  const tb = el('tbody');
+  res.utility.coefficients.forEach(c => {
+    const tr = el('tr');
+    tr.appendChild(el('td', null, c.name + (c.material ? '' : ' (negligible)')));
+    tr.appendChild(el('td','num', c.real.toFixed(3)));
+    tr.appendChild(el('td','num', c.synthetic.toFixed(3)));
+    tr.appendChild(el('td', null, !c.material ? '—' : (c.agrees ? 'agrees' : 'DISAGREES')));
+    tb.appendChild(tr);
+  });
+  ct.appendChild(tb);
+  $('#coefTable').innerHTML = '';
+  $('#coefTable').appendChild(ct);
+  $('#coefTable').appendChild(el('p','tiny muted','Coefficients of a logistic model of non-attendance. The question is not whether the numbers match, but whether a tester reading the synthetic data would reach the same conclusion about what drives no-shows.'));
+
+  // coverage
+  const cv = el('table');
+  cv.innerHTML = '<thead><tr><th>Edge case</th><th class="num">In dataset</th><th class="num">Occurred naturally</th><th class="num">Added to meet minimum</th></tr></thead>';
+  const cb2 = el('tbody');
+  if (!res.coverage.length) cb2.appendChild(el('tr')).appendChild(el('td', null, 'No edge cases were required by the specification.')).colSpan = 4;
+  res.coverage.forEach(c => {
+    const tr = el('tr');
+    tr.appendChild(el('td', null, c.label));
+    tr.appendChild(el('td','num', String(c.count)));
+    tr.appendChild(el('td','num', String(c.natural)));
+    tr.appendChild(el('td','num', String(c.topped_up)));
+    cb2.appendChild(tr);
+  });
+  cv.appendChild(cb2);
+  $('#covTable').innerHTML = ''; $('#covTable').appendChild(cv);
+
+  // provenance
+  const pv = el('table');
+  pv.innerHTML = '<thead><tr><th>Parameter</th><th>Value</th><th>Provenance</th><th>Note</th></tr></thead>';
+  const pb = el('tbody');
+  const addProv = (name, value, prov, note) => {
+    const tr = el('tr');
+    tr.appendChild(el('td', null, name));
+    tr.appendChild(el('td', null, value));
+    tr.appendChild(el('td', null, prov === 'sourced' ? 'Sourced' : prov === 'assumption' ? 'Assumption' : prov));
+    tr.appendChild(el('td','tiny', note || ''));
+    pb.appendChild(tr);
+  };
+  const R = SDE.REFERENCE;
+  addProv('Overall no-show rate', (R.target_no_show_rate.value*100).toFixed(0) + '%', R.target_no_show_rate.provenance, R.target_no_show_rate.note);
+  ['sex','age_band','clinic','appointment_type','modality','deprivation_quintile'].forEach(k => {
+    addProv(k.replace(/_/g,' '), R[k].values.map((v,i) => v + ' ' + Math.round(R[k].weights[i]*100) + '%').join(', '), R[k].provenance, R[k].note||'');
+  });
+  addProv('Interpreter required', (R.interpreter_required.rate*100) + '%', R.interpreter_required.provenance, '');
+  addProv('Accessible transport', (R.accessibility_transport_required.rate*100) + '%', R.accessibility_transport_required.provenance, '');
+  addProv('Reminder sent', (R.reminder_sent.rate*100) + '%', R.reminder_sent.provenance, '');
+  Object.keys(SDE.THRESHOLDS).forEach(k => {
+    const t = SDE.THRESHOLDS[k];
+    addProv('Threshold: ' + k.replace(/_/g,' '), t.pass != null ? String(t.pass) : (t.value != null ? String(t.value) : (t.k != null ? 'k=' + t.k : '—')), t.provenance, t.note);
+  });
+  pv.appendChild(pb);
+  $('#provTable').innerHTML = ''; $('#provTable').appendChild(pv);
+  $('#provTable').appendChild(el('p','tiny muted','Every parameter is either sourced or declared an assumption. Assumptions were expressly permitted for this project; before any real use each one needs a subject-matter expert to confirm it against the clinic’s own case mix.'));
+}
+
+/* ================= chart ================= */
+function dist(rows, field, edges){
+  const m = new Map();
+  rows.forEach(r => { const k = edges ? binOf(r[field], edges) : String(r[field]); m.set(k, (m.get(k)||0)+1); });
+  const out = new Map();
+  m.forEach((v,k) => out.set(k, v/rows.length));
+  return out;
+}
+function binOf(x, edges){ let i=0; while(i<edges.length && x>edges[i]) i++; return 'q'+(i+1); }
+function decileEdges(vals){ const s=vals.slice().sort((a,b)=>a-b); const e=[]; for(let q=1;q<=9;q++) e.push(s[Math.floor(q/10*(s.length-1))]); return e; }
+
+function sourceRows(){ return getSplit().train; }
+
+function drawChart(){
+  const res = STATE.result; if (!res) return;
+  const field = $('#varSel').value;
+  const src = sourceRows();
+  const isNum = SDE.NUMERIC.indexOf(field) !== -1;
+  const edges = isNum ? decileEdges(src.map(r => r[field])) : null;
+  const a = dist(src, field, edges), b = dist(res.rows, field, edges);
+  let keys = Array.from(new Set([...a.keys(), ...b.keys()]));
+  keys.sort((x,y) => {
+    if (isNum) return parseInt(x.slice(1),10) - parseInt(y.slice(1),10);
+    const nx = Number(x), ny = Number(y);
+    if (!isNaN(nx) && !isNaN(ny)) return nx - ny;
+    return (b.get(y)||0) - (b.get(x)||0);
+  });
+  if (keys.length > 12) keys = keys.slice(0,12);
+
+  const W = Math.max(520, Math.min(1000, keys.length * 78)), H = 300;
+  const padL = 44, padR = 12, padT = 14, padB = 62;
+  const iw = W - padL - padR, ih = H - padT - padB;
+  const maxV = Math.max(0.0001, ...keys.map(k => Math.max(a.get(k)||0, b.get(k)||0)));
+  const yMax = Math.ceil(maxV*100/5)*5/100;
+  const bw = iw / keys.length;
+  const barW = Math.min(26, (bw - 14) / 2);
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.setAttribute('role','img');
+  svg.setAttribute('aria-label','Distribution of '+field.replace(/_/g,' ')+' in the real source extract compared with the synthetic dataset');
+
+  const mk = (n, attrs, txt) => { const e = document.createElementNS(NS,n); for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt!=null) e.textContent = txt; return e; };
+
+  // gridlines
+  for (let i=0;i<=4;i++){
+    const y = padT + ih - (i/4)*ih;
+    svg.appendChild(mk('line',{x1:padL,x2:W-padR,y1:y,y2:y,stroke:'var(--border)','stroke-width':1}));
+    svg.appendChild(mk('text',{x:padL-8,y:y+4,'text-anchor':'end','font-size':10.5,fill:'var(--text-tertiary)'}, Math.round(yMax*100*i/4)+'%'));
+  }
+
+  const tip = $('#tip');
+  keys.forEach((k, i) => {
+    const x0 = padL + i*bw + (bw - barW*2 - 2)/2;
+    [[a.get(k)||0, 'var(--series-1)', 'Real source extract', 0], [b.get(k)||0, 'var(--series-2)', 'Synthetic', barW+2]].forEach(([v, col, name, off]) => {
+      const h = Math.max(v/yMax*ih, v>0 ? 1.5 : 0);
+      const r = mk('rect',{x:x0+off, y:padT+ih-h, width:barW, height:h, fill:col, rx:4, ry:4});
+      r.addEventListener('mousemove', ev => {
+        tip.textContent = name+' · '+k+' · '+(v*100).toFixed(1)+'%';
+        tip.style.left = (ev.clientX+13)+'px'; tip.style.top = (ev.clientY-30)+'px'; tip.style.opacity = 1;
+      });
+      r.addEventListener('mouseleave', () => tip.style.opacity = 0);
+      svg.appendChild(r);
+      // direct value labels — required relief for the light-mode contrast warning
+      if (keys.length <= 8 && v > 0.012)
+        svg.appendChild(mk('text',{x:x0+off+barW/2, y:padT+ih-h-4,'text-anchor':'middle','font-size':9.5,fill:'var(--text-secondary)'}, (v*100).toFixed(0)));
+    });
+    const lab = String(k).length > 13 ? String(k).slice(0,12)+'…' : String(k);
+    const t = mk('text',{x:padL+i*bw+bw/2, y:padT+ih+15,'text-anchor':'end','font-size':10.5,fill:'var(--text-secondary)',
+      transform:'rotate(-32 '+(padL+i*bw+bw/2)+' '+(padT+ih+15)+')'}, lab);
+    svg.appendChild(t);
+  });
+  svg.appendChild(mk('line',{x1:padL,x2:W-padR,y1:padT+ih,y2:padT+ih,stroke:'var(--border-strong)','stroke-width':1}));
+
+  const c = $('#chart'); c.innerHTML = '';
+  const sc = el('div','scroll'); sc.appendChild(svg); c.appendChild(sc);
+  const pv = res.fidelity.per_variable.find(p => p.field === field);
+  c.appendChild(el('p','tiny muted','Share of records in each ' + (isNum ? 'decile band of the source distribution' : 'category')
+    + '. Total variation distance for this variable: ' + pv.tvd.toFixed(3) + ' — half the summed gap between the two distributions, where 0 is identical.'));
+
+  // table view
+  const tbl = el('table');
+  tbl.innerHTML = '<thead><tr><th>'+field.replace(/_/g,' ')+'</th><th class="num">Real source</th><th class="num">Synthetic</th><th class="num">Gap</th></tr></thead>';
+  const tb = el('tbody');
+  keys.forEach(k => {
+    const tr = el('tr');
+    tr.appendChild(el('td',null,String(k)));
+    tr.appendChild(el('td','num',((a.get(k)||0)*100).toFixed(1)+'%'));
+    tr.appendChild(el('td','num',((b.get(k)||0)*100).toFixed(1)+'%'));
+    tr.appendChild(el('td','num',(((b.get(k)||0)-(a.get(k)||0))*100).toFixed(1)+' pp'));
+    tb.appendChild(tr);
+  });
+  tbl.appendChild(tb);
+  $('#chartTable').innerHTML = ''; $('#chartTable').appendChild(tbl);
+}
+$('#varSel').addEventListener('change', drawChart);
+$('#tblBtn').addEventListener('click', () => {
+  const t = $('#chartTable'), c = $('#chart'), b = $('#tblBtn');
+  const showing = !t.classList.contains('hidden');
+  t.classList.toggle('hidden', showing);
+  c.classList.toggle('hidden', !showing);
+  b.textContent = showing ? 'Show as table' : 'Show as chart';
+});
+
+/* ================= Agent 4 — reporting ================= */
+function factSheet(res){
+  const f = v => v.label + ': ' + v.status + ' (' + v.display + '). ' + v.detail;
+  return 'Overall verdict: ' + res.overall + '\n'
+    + 'Records: ' + res.rows.length + ' (seed ' + res.seed + ', reproducible)\n'
+    + 'Intended use: ' + res.spec.intended_use + '\n'
+    + 'Edge-case top-ups: ' + res.topupCount + '\n'
+    + res.verdicts.map(f).join('\n');
+}
+
+function fallbackStatement(res){
+  const failed = res.verdicts.filter(v => v.status === 'FAIL');
+  const review = res.verdicts.filter(v => v.status === 'REVIEW');
+  let s = 'DATA QUALITY AND PRIVACY STATEMENT\n\n';
+  s += 'Dataset: ' + res.rows.length + ' synthetic ambulatory appointment records, seed ' + res.seed + '.\n';
+  s += 'Intended use: ' + res.spec.intended_use + '.\n\n';
+  s += 'Verdict: ' + res.overall + '.\n\n';
+  if (failed.length) s += 'Failed checks: ' + failed.map(v => v.label).join('; ') + '. This dataset should not be released for the stated use until these are resolved.\n\n';
+  if (review.length) s += 'Checks needing judgement: ' + review.map(v => v.label + ' (' + v.display + ')').join('; ') + '.\n\n';
+  s += 'Privacy: the membership-disclosure proxy is ' + res.privacy.membership_auc.toFixed(3) + ' against 0.500 for pure chance, and no synthetic record is both unique on the quasi-identifiers and unusually close to a source record.\n\n';
+  s += 'Limitations: this data is synthetic and must not be used as clinical or research evidence, quoted as a hospital statistic, or treated as describing any real person. Several reference parameters are assumptions pending expert confirmation.\n';
+  return s;
+}
+
+async function modelStatement(res){
+  const prompt =
+`You are the reporting agent of a hospital synthetic test-data service at St. Joseph's Health Care London.
+Write the data quality and privacy statement that travels with this dataset, for the analyst who requested it and for the privacy office who may audit it.
+
+Rules:
+- Plain language. A clinician or a privacy officer should understand it without statistics training.
+- Be honest about what is weak. Never oversell. If a check needs judgement, say what the reader should actually do.
+- State plainly that the data is synthetic, that it is not clinical or research evidence, and that it describes no real person.
+- Mention reproducibility via the seed.
+- No markdown headers, no bullets, no bold. Four or five short paragraphs of prose. Under 290 words.
+- Do not invent any number. Use only the measurements below.
+
+Measurements:
+${factSheet(res)}`;
+  const out = await STATE.sample(prompt, {modelTier:'default', onText: ({text}) => {
+    $('#statement').textContent = text;
+  }});
+  return out.text;
+}
+
+$('#runReport').addEventListener('click', async () => {
+  const res = STATE.result; if (!res) return;
+  const btn = $('#runReport'); btn.disabled = true;
+  setNode('a4','run','writing');
+  $('#card4').classList.remove('hidden');
+  $('#statement').textContent = 'Thinking…';
+  $('#card4').scrollIntoView({behavior:'smooth', block:'nearest'});
+  let text = null, src, verification = null, fellBack = false, fallbackReason = null;
+  try {
+    if (STATE.sample){ text = await modelStatement(res); }
+    else { fellBack = true; fallbackReason = 'No language model is available in this view.'; }
+  } catch(e){
+    fellBack = true;
+    fallbackReason = 'The reporting model could not be reached.';
+  }
+
+  // Everything the model wrote is checked back against the measurements it was
+  // given. A QA mock that claimed "99.7% fidelity, membership AUC 0.31,
+  // everything PASSED" on a REVIEW dataset was previously shown verbatim and
+  // was exportable.
+  let rejected = null;
+  if (!fellBack && text) {
+    verification = SDE.verifyStatement(text, res);
+    if (!verification.ok) {
+      rejected = verification;
+      fellBack = true;
+      fallbackReason = verification.reason;
+      log('system','system','Reporting agent output REJECTED and replaced by the deterministic template. ' + verification.reason);
+    }
+  }
+  if (fellBack) {
+    text = fallbackStatement(res);
+    verification = SDE.verifyStatement(text, res);
+    src = 'Written by the deterministic template. ' + (fallbackReason || '') + ' The measurements it quotes are computed either way.';
+  } else {
+    src = 'Written by the reporting agent from the measured results, then checked number by number against them. The analyst and the privacy office review it before release.';
+  }
+
+  STATE.statement = text; STATE.statementSource = src; STATE.verification = verification;
+  $('#statement').textContent = text;
+  $('#stmtSrc').textContent = src;
+
+  // The line must report what happened to the MODEL's draft, not merely
+  // re-verify the template that replaced it — otherwise a rejected lie is
+  // reported to the reader as "verified".
+  const vl = $('#verifyLine'); vl.innerHTML = '';
+  if (rejected) {
+    vl.appendChild(el('span','no','✕ model draft rejected'));
+    vl.appendChild(el('span','muted',
+      (rejected.contradiction ? rejected.contradiction : 'it contained ' + rejected.bad.length + ' number(s) absent from the measurements: ' + rejected.bad.join(', '))
+      + ' · replaced by the deterministic template, whose ' + verification.checked + ' number(s) all verify'));
+  } else if (verification) {
+    vl.appendChild(el('span', verification.ok ? 'ok' : 'no', verification.ok ? '✓ verified' : '✕ not verified'));
+    vl.appendChild(el('span','muted', 'numbers checked against measurements: ' + verification.matched + ' of ' + verification.checked
+      + (verification.bad.length ? ' · unmatched: ' + verification.bad.join(', ') : '')
+      + (verification.contradiction ? ' · ' + verification.contradiction : '')));
+  }
+  STATE.rejected = rejected;
+
+  renderGate(res);
+  setNode('a4','done', rejected ? 'template (model rejected)' : (fellBack ? 'template (no model)' : 'statement verified'));
+  setNode('g2','wait','your decision');
+  log('Agent 4 · Reporting','agent','Statement ready'
+    + (rejected ? ' — the model draft was rejected and replaced by the template' : (fellBack ? ' — written by the template, no model available' : ' — written by the model and verified'))
+    + '. ' + (verification ? verification.matched + ' of ' + verification.checked + ' numbers verified against the measurements.' : ''));
+  btn.disabled = false;
+});
+
+/* ================= the release gate (issue 2) ================= */
+function renderGate(res){
+  const gb = $('#gateBlock'); gb.innerHTML = '';
+  const approve = $('#approveRelease');
+  approve.textContent = 'Approve release';
+  approve.classList.remove('danger');
+  approve.disabled = false;
+  STATE.overrideReason = null;
+
+  const failed = res.verdicts.filter(v => v.status === 'FAIL');
+  const flagged = res.verdicts.filter(v => v.status === 'REVIEW');
+  const unverified = STATE.rejected || (STATE.verification && !STATE.verification.ok);
+
+  if (failed.length) {
+    approve.disabled = true;
+    const bx = el('div','blockbox');
+    bx.appendChild(el('h4','', 'Release is blocked: ' + failed.length + ' check(s) failed'));
+    const ul = el('ul'); ul.style.margin = '0 0 10px'; ul.style.paddingLeft = '18px';
+    failed.forEach(f => {
+      const li = el('li','small');
+      li.appendChild(el('strong', null, f.label + ' — ' + f.display + '. '));
+      li.appendChild(el('span','muted', f.detail));
+      ul.appendChild(li);
+    });
+    bx.appendChild(ul);
+    bx.appendChild(el('p','small','Releasing this dataset would risk a wrong conclusion or a privacy exposure. Change the specification and run again. If you have a reason to release it anyway, record it — the reason is written into the audit log and printed at the top of the exported statement.'));
+    const ta = el('textarea'); ta.id = 'ovReason'; ta.rows = 2;
+    ta.placeholder = 'Why are you releasing a dataset that failed? (required, at least 15 characters)';
+    bx.appendChild(ta);
+    const btn2 = el('button','btn danger','Release despite FAIL');
+    btn2.style.marginTop = '10px';
+    btn2.disabled = true;
+    ta.addEventListener('input', () => { btn2.disabled = ta.value.trim().length < 15; });
+    btn2.addEventListener('click', () => {
+      STATE.overrideReason = ta.value.trim();
+      log('Human','human','OVERRIDE — released a dataset with ' + failed.length + ' failed check(s). Reason given: ' + STATE.overrideReason);
+      doRelease(res, true);
+    });
+    bx.appendChild(btn2);
+    gb.appendChild(bx);
+  } else if (flagged.length) {
+    const bx = el('div','ackbox');
+    bx.appendChild(el('h4','', 'Acknowledge ' + flagged.length + ' flagged check(s) before releasing'));
+    approve.disabled = true;
+    const boxes = [];
+    flagged.forEach(f => {
+      const lb = el('label');
+      const cb = el('input'); cb.type = 'checkbox';
+      lb.appendChild(cb);
+      const sp = el('span');
+      sp.appendChild(el('strong', null, f.label + ' — ' + f.display + '. '));
+      sp.appendChild(el('span','muted', f.detail));
+      lb.appendChild(sp);
+      bx.appendChild(lb);
+      boxes.push(cb);
+      cb.addEventListener('change', () => { approve.disabled = !boxes.every(b => b.checked); });
+    });
+    gb.appendChild(bx);
+  }
+
+  if (unverified) {
+    const bx = el('div','blockbox');
+    bx.appendChild(el('h4','', 'The drafted statement could not be verified'));
+    bx.appendChild(el('p','small', (STATE.rejected ? STATE.rejected.reason : STATE.verification.reason)
+      + ' The deterministic template is shown instead, and that is what will be exported.'));
+    gb.appendChild(bx);
+  }
+}
+
+/* ================= Gate 2 ================= */
+$('#rejectRelease').addEventListener('click', () => {
+  setNode('g2','idle','rejected');
+  STATE.released = false; STATE.overrideReason = null;
+  log('Human','human','Rejected release. Dataset not exported; revise the specification and run again.');
+  $('#released').classList.add('hidden');
+  $('#card2').scrollIntoView({behavior:'smooth', block:'nearest'});
+});
+
+$('#approveRelease').addEventListener('click', () => {
+  const res = STATE.result; if (!res) return;
+  if (res.verdicts.some(v => v.status === 'FAIL')) return;   // belt and braces
+  log('Human','human','Approved release of ' + res.rows.length + ' records for: ' + res.spec.intended_use
+    + '. Verdict at release: ' + res.overall + '. Seed ' + res.seed + '.');
+  doRelease(res, false);
+});
+
+function doRelease(res, viaOverride){
+  STATE.released = true;
+  setNode('g2','done', viaOverride ? 'released on override' : 'released');
+  $('#released').classList.remove('hidden');
+  const hl = $('#released').querySelector('.headline');
+  hl.className = 'headline ' + (viaOverride ? 'FAIL' : 'PASS');
+  hl.querySelector('.big').textContent = viaOverride ? 'Released despite FAIL' : 'Released';
+  $('#relSub').textContent = (viaOverride
+      ? 'Released on a recorded override with ' + res.verdicts.filter(v => v.status === 'FAIL').length + ' failed check(s). The reason is in the audit log and at the top of the exported statement. '
+      : '')
+    + res.rows.length + ' records released for the stated use, with the statement attached. The specification and seed ' + res.seed + ' reproduce this dataset exactly in the same browser.';
+  $('#dlNote').textContent = STATE.downloads
+    ? 'Your browser will ask you to confirm each download.'
+    : 'Direct download is not available in this view, so use Copy instead — a published page cannot write files without permission.';
+  $('#dlCsv').disabled = !STATE.downloads;
+  $('#dlRep').disabled = !STATE.downloads;
+
+  const prev = el('table');
+  const PREV_COLS = ['record_id','age_years','sex','clinic','appointment_type','modality','lead_time_days','prior_no_shows_12m','home_distance_km','travel_distance_km','interpreter_required','attendance_outcome','edge_case_topup'];
+  prev.innerHTML = '<thead><tr>' + PREV_COLS.map(h => '<th>' + h.replace(/_/g,' ') + '</th>').join('') + '</tr></thead>';
+  const tb = el('tbody');
+  res.rows.slice(0,10).forEach(r => {
+    const tr = el('tr');
+    PREV_COLS.forEach(c => tr.appendChild(el('td', null, String(r[c]))));
+    tb.appendChild(tr);
+  });
+  prev.appendChild(tb);
+  $('#preview').innerHTML = '';
+  $('#preview').appendChild(el('p','tiny muted','First 10 of ' + res.rows.length + ' released records.'));
+  $('#preview').appendChild(prev);
+}
+
+function reportMarkdown(res){
+  return (STATE.overrideReason ? '> **RELEASED DESPITE FAIL: ' + STATE.overrideReason + '**\n\n' : '')
+    + '# Data quality and privacy statement\n\n'
+    + '**Dataset:** ' + res.rows.length + ' synthetic ambulatory appointment records\n'
+    + '**Intended use:** ' + res.spec.intended_use + '\n'
+    + '**Seed:** ' + res.seed + ' (reproduces this dataset exactly in the same browser; see the reproducibility note)\n'
+    + '**Overall verdict:** ' + res.overall + '\n'
+    + (STATE.rejected ? '**Reporting agent draft REJECTED:** ' + STATE.rejected.reason + '\n' : '')
+    + '**Statement verification:** ' + (STATE.verification
+        ? (STATE.verification.ok ? 'verified — ' : 'NOT verified — ')
+          + STATE.verification.matched + ' of ' + STATE.verification.checked + ' numbers matched the measurements'
+          + (STATE.verification.reason ? '; ' + STATE.verification.reason : '')
+        : 'not run') + '\n\n'
+    + STATE.statement + '\n\n## Measured checks\n\n'
+    + '| Check | Verdict | Value | Threshold | Threshold provenance |\n|---|---|---|---|---|\n'
+    + res.verdicts.map(v => '| ' + v.label + ' | ' + v.status + ' | ' + v.display + ' | ' + v.threshold + ' | ' + v.provenance + ' |').join('\n')
+    + '\n\n## Detail\n\n' + res.verdicts.map(v => '**' + v.label + '** — ' + v.detail).join('\n\n')
+    + '\n\n## Edge-case coverage\n\n| Edge case | In dataset | Natural | Added |\n|---|---|---|---|\n'
+    + res.coverage.map(c => '| ' + c.label + ' | ' + c.count + ' | ' + c.natural + ' | ' + c.topped_up + ' |').join('\n')
+    + '\n\n## Audit trail\n\n' + AUDIT.map(a => '- ' + a.t + ' · ' + a.actor + ' · ' + a.text).join('\n')
+    + '\n\n---\nGenerated by the Team 10 Synthetic Test-Data Service prototype. No real patient data was used. This dataset is not clinical or research evidence and describes no real person.\n';
+}
+
+$('#dlCsv').addEventListener('click', async () => {
+  if (!STATE.downloads) return;
+  try {
+    await STATE.downloads.save({filename:'synthetic_appointments_seed' + STATE.result.seed + '.csv', data: SDE.toCSV(STATE.result.rows)});
+    log('Human','human','Downloaded the dataset.');
+  } catch(e){ log('system','system','Download declined or unavailable.'); }
+});
+$('#dlRep').addEventListener('click', async () => {
+  if (!STATE.downloads) return;
+  try {
+    await STATE.downloads.save({filename:'data_quality_privacy_statement.md', data: reportMarkdown(STATE.result)});
+    log('Human','human','Downloaded the statement.');
+  } catch(e){ log('system','system','Download declined or unavailable.'); }
+});
+$('#copyCsv').addEventListener('click', async () => {
+  const csv = SDE.toCSV(STATE.result.rows.slice(0,20));
+  try { await navigator.clipboard.writeText(csv); $('#copyCsv').textContent = 'Copied'; setTimeout(()=>$('#copyCsv').textContent='Copy first 20 rows',1500); }
+  catch(e){ $('#copyCsv').textContent = 'Copy blocked'; setTimeout(()=>$('#copyCsv').textContent='Copy first 20 rows',1500); }
+});
+
+(function(){
+  const sp = getSplit();
+  log('system','system','Service ready. Source extract stand-in: ' + sp.train.length.toLocaleString()
+    + ' records for learning, ' + sp.holdout.length.toLocaleString() + ' held back for the utility test and the noise floor.');
+})();
+})();
+</script>
+</body>
+</html>
